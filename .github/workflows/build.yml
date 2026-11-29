@@ -3,7 +3,7 @@ name: Build TubeRank SEO APK
 on:
   push:
     branches: [ main ]
-    paths-ignore: [ 'docs/**', 'README.md' ]
+    paths-ignore: [ 'docs/**', 'README.md', 'CLAUDE.md' ]
   workflow_dispatch:
 
 jobs:
