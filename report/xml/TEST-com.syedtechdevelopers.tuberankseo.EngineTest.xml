@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.syedtechdevelopers.tuberankseo.EngineTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T11:27:58" hostname="runnervm3lb7s" time="7.447">
+  <properties/>
+  <testcase name="nicheDetectionAndCleanHashtags" classname="com.syedtechdevelopers.tuberankseo.EngineTest" time="5.777"/>
+  <testcase name="offlineStillWorks" classname="com.syedtechdevelopers.tuberankseo.EngineTest" time="0.066"/>
+  <testcase name="basicIsAboutHalfProIsFull" classname="com.syedtechdevelopers.tuberankseo.EngineTest" time="0.083"/>
+  <testcase name="liveSample" classname="com.syedtechdevelopers.tuberankseo.EngineTest" time="1.263"/>
+  <testcase name="moreTitlesAreAlwaysNew" classname="com.syedtechdevelopers.tuberankseo.EngineTest" time="0.209"/>
+  <testcase name="limitsPerPlatform" classname="com.syedtechdevelopers.tuberankseo.EngineTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
