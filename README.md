@@ -12,7 +12,7 @@ Android app (Kotlin + Jetpack Compose) by **SyedTechdevelopers** that generates 
 |---|---|
 | App open | App launch and return to app |
 | Banner | Bottom of every screen |
-| Interstitial | Every tap on **Generate** (15 s minimum gap) |
+| Interstitial | Every 3rd tap on **Generate** (15 s minimum gap) |
 | Rewarded | Unlock "Ideas" (40 long-tail keywords) |
 | Native | Inside results, home and history |
 

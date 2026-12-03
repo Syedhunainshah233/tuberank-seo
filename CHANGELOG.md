@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.10
+- Smarter SEO engine: detects the kind of video (Recipe, Gaming, Tech, Education, Fitness, Beauty, Travel, Islamic, Music, Business, Vlog, Comedy) and writes titles, hooks, hashtags and timestamps for it
+- Titles and hooks are ranked by an estimated click-through score; near-duplicate titles removed; brand spellings fixed (iPhone, PUBG, AI…)
+- Hashtags mix specific, niche and broad tags; empty tags like #Viral, #Trending, #FYP removed
+- Shorter "Related searches" list in YouTube descriptions (avoids keyword stuffing)
+- Detected niche shown on the result screen
+- Our own platform icons instead of the YouTube/TikTok/Instagram/Facebook logos
+- Fewer ads: interstitial on every 3rd Generate (was every Generate)
+- Removed Diamonds, Diamond history and Shop
+
 ## 1.0.9
 - New: Diamonds — watch 1 ad = +1 💎 (Settings → Earn Diamonds)
 - New: Diamond history with date and time of every diamond

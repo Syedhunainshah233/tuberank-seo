@@ -140,10 +140,15 @@ object Ads {
         )
     }
 
-    /** Shows an interstitial (if one is ready) when the user taps Generate. [onDone] always runs. */
+    /** Generate taps in this app session; an interstitial is offered on every [GENERATE_AD_EVERY]th tap. */
+    private var generateTaps = 0
+    private const val GENERATE_AD_EVERY = 3
+
+    /** Shows an interstitial (if one is ready) on every 3rd Generate tap. [onDone] always runs. */
     fun onGenerate(activity: Activity?, onDone: () -> Unit) {
+        generateTaps++
         val ad = interstitial
-        if (activity == null || !ready || ad == null || !gapOk()) {
+        if (generateTaps % GENERATE_AD_EVERY != 0 || activity == null || !ready || ad == null || !gapOk()) {
             activity?.let { if (ready) loadInterstitial(it.applicationContext) }
             onDone(); return
         }

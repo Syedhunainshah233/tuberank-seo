@@ -70,6 +70,26 @@ class EngineTest {
     }
 
     @Test
+    fun nicheDetectionAndCleanHashtags() {
+        val cases = mapOf(
+            "chicken biryani" to com.syedtechdevelopers.tuberankseo.data.Niche.Recipe,
+            "free fire headshot" to com.syedtechdevelopers.tuberankseo.data.Niche.Gaming,
+            "iphone 17 review" to com.syedtechdevelopers.tuberankseo.data.Niche.Tech,
+            "surah yaseen" to com.syedtechdevelopers.tuberankseo.data.Niche.Islamic,
+        )
+        for ((kw, niche) in cases) for (p in Platform.entries) {
+            val r = SeoEngine.build(kw, fake(kw), true, "en", "PK", p)
+            assertTrue("$kw -> ${r.niche}", r.niche == niche)
+            assertTrue("$p no empty viral tags ${r.hashtags}", r.hashtags.none { it.lowercase() in setOf("#viral", "#trending", "#fyp", "#foryou") })
+            assertTrue("$p niche tag ${r.hashtags}", r.hashtags.any { h -> niche.broad.any { "#$it" == h } })
+            assertTrue("$p titles unique ${r.titles}", r.titles.map { it.lowercase() }.toSet().size == r.titles.size)
+        }
+        val yt = SeoEngine.build("iphone 17 review", fake("iphone 17 review"), true, "en", "PK", Platform.YouTube)
+        assertTrue("brand spelling ${yt.titles}", yt.titles.all { "Iphone" !in it })
+        assertTrue("tech chapters", yt.description.contains("Final verdict"))
+    }
+
+    @Test
     fun offlineStillWorks() {
         val r = SeoEngine.build("photo editing", emptyMap(), false, "en", "GLOBAL", Platform.YouTube)
         assertTrue(r.titles.isNotEmpty() && r.tags.isNotEmpty() && r.hashtags.isNotEmpty())

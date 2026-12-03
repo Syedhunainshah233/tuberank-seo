@@ -75,7 +75,7 @@ class Store(context: Context) {
         put("k", r.keyword); put("l", r.lang); put("c", r.country)
         put("t", r.titles.json()); put("d", r.description); put("g", r.tags.json())
         put("h", r.hashtags.json()); put("i", r.ideas.json()); put("s", r.score)
-        put("v", r.volume); put("comp", r.competition); put("o", r.online); put("at", r.createdAt); put("p", r.platform.name); put("pro", r.pro)
+        put("v", r.volume); put("comp", r.competition); put("o", r.online); put("at", r.createdAt); put("p", r.platform.name); put("pro", r.pro); put("n", r.niche.name)
     }
 
     private fun fromJson(o: JSONObject) = SeoResult(
@@ -85,6 +85,7 @@ class Store(context: Context) {
         ideas = o.optJSONArray("i")?.strings() ?: emptyList(), score = o.getInt("s"),
         volume = o.getString("v"), competition = o.getString("comp"), online = o.getBoolean("o"),
         createdAt = o.getLong("at"), platform = Platform.of(o.optString("p", "YouTube")), pro = o.optBoolean("pro", true),
+        niche = runCatching { Niche.valueOf(o.optString("n", "General")) }.getOrDefault(Niche.General),
     )
 }
 

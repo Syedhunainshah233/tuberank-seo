@@ -103,10 +103,16 @@ fun ResultScreen(vm: AppViewModel) {
                 androidx.compose.ui.res.painterResource((r?.platform ?: vm.platform).icon()), null,
                 Modifier.padding(end = 10.dp).size(26.dp),
             )
-            Text(
-                vm.keyword.ifBlank { r?.keyword.orEmpty() },
-                fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, modifier = Modifier.weight(1f),
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    vm.keyword.ifBlank { r?.keyword.orEmpty() },
+                    fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1,
+                )
+                // The kind of video we detected – titles, hashtags and timestamps are made for it.
+                if (r != null && !vm.loading && r.niche != com.syedtechdevelopers.tuberankseo.data.Niche.General) {
+                    Text("🎯 ${r.niche.label}", color = C.muted, fontSize = 12.sp, maxLines = 1)
+                }
+            }
             if (r != null) {
                 IconButton(onClick = { ctx.shareText(allText(if (r.pro || vm.isPro) r else SeoEngine.basic(r))) }) { Icon(Icons.Filled.Share, "Share all") }
             }

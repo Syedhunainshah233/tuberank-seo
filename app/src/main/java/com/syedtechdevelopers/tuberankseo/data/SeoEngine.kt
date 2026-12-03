@@ -49,6 +49,8 @@ data class SeoResult(
     val platform: Platform = Platform.YouTube,
     val pro: Boolean = true,
     val createdAt: Long = System.currentTimeMillis(),
+    /** Kind of video detected from the keyword (Recipe, Gaming, Tech…). */
+    val niche: Niche = Niche.General,
 ) {
     /** Share of the SEO checklist this result completes (Basic ≈ 50%, PRO = 100% when online). */
     val optimization: Int get() = checklist().let { c -> c.count { it.ok } * 100 / c.size }
@@ -102,19 +104,36 @@ object SeoEngine {
         "hai", "kya", "aur", "mein", "this", "that", "best", "new", "video", "videos",
     ) + platformWords
 
+    /** Words with a fixed spelling ("iphone" -> "iPhone", "pubg" -> "PUBG"). */
+    private val fixedCase = mapOf(
+        "iphone" to "iPhone", "ipad" to "iPad", "ios" to "iOS", "macbook" to "MacBook", "ai" to "AI", "pubg" to "PUBG",
+        "gta" to "GTA", "cod" to "COD", "bgmi" to "BGMI", "seo" to "SEO", "pc" to "PC", "tv" to "TV", "diy" to "DIY",
+        "chatgpt" to "ChatGPT", "mdcat" to "MDCAT", "ecat" to "ECAT", "css" to "CSS", "ielts" to "IELTS", "ui" to "UI",
+        "tiktok" to "TikTok", "youtube" to "YouTube", "fifa" to "FIFA", "usa" to "USA", "uk" to "UK", "uae" to "UAE",
+    )
+
     fun titleCase(s: String): String = s.split(" ").filter { it.isNotBlank() }.joinToString(" ") { w ->
-        if (w.length <= 3 && w.lowercase() in setOf("a", "an", "the", "of", "to", "in", "on", "for", "and", "or", "vs")) {
+        val fixed = fixedCase[w.lowercase()]
+        if (fixed != null) {
+            fixed
+        } else if (w.length <= 3 && w.lowercase() in setOf("a", "an", "the", "of", "to", "in", "on", "for", "and", "or", "vs")) {
             w.lowercase()
         } else if (w.any { it.isUpperCase() } || w.any { it.isDigit() }) {
             w
         } else {
             w.replaceFirstChar { it.uppercase() }
         }
-    }.replaceFirstChar { it.uppercase() }
+    }.let { t -> if (t.firstOrNull()?.isLowerCase() == true && fixedCase.values.none { t.startsWith(it) }) t.replaceFirstChar { it.uppercase() } else t }
 
     private fun camel(s: String): String =
         s.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotBlank() }
-            .joinToString("") { it.replaceFirstChar { c -> c.uppercase() } }
+            .joinToString("") { w -> fixedCase[w.lowercase()] ?: w.replaceFirstChar { c -> c.uppercase() } }
+
+    /** Words too vague to be a hashtag or a "keyword + word" tag on their own. */
+    private val weakWords = setOf(
+        "make", "style", "home", "pro", "app", "free", "fire", "part", "full", "new", "easy", "good", "top", "one",
+        "two", "day", "time", "way", "man", "girl", "boy", "real", "live", "song", "use", "using", "kaise", "kare",
+    )
 
     /** Words that people add to the keyword when searching, best first. */
     fun modifiers(keyword: String, ranked: List<String>): List<String> {
@@ -165,13 +184,14 @@ object SeoEngine {
         val relevant = ranked.filter { s -> kwWords.isEmpty() || kwWords.any { s.contains(it) } }
             .ifEmpty { ranked }
         val mods = modifiers(kw, relevant)
+        val niche = Niche.detect(kw, relevant)
 
-        val titles = headlines(platform, keyword, relevant, mods, lang, seed = 0)
-        val tags = if (platform == Platform.YouTube) tags(kw, relevant, mods) else keywords(kw, relevant, mods)
-        val hashtags = hashtags(platform, kw, relevant, mods)
+        val titles = headlines(platform, keyword, relevant, mods, lang, seed = 0, niche = niche)
+        val tags = if (platform == Platform.YouTube) tags(kw, relevant, mods, niche) else keywords(kw, relevant, mods, niche)
+        val hashtags = hashtags(platform, kw, relevant, mods, niche)
         val description = when (platform) {
-            Platform.YouTube -> description(keyword, titles.first(), relevant, hashtags, lang)
-            else -> caption(platform, keyword, titles.first(), relevant, hashtags, lang)
+            Platform.YouTube -> description(keyword, titles.first(), relevant, hashtags, lang, niche)
+            else -> caption(platform, keyword, titles.first(), relevant, hashtags, lang, niche)
         }
         val ideas = relevant.take(40).map { titleCase(it) }
 
@@ -201,7 +221,7 @@ object SeoEngine {
         val full = SeoResult(
             keyword = keyword, lang = lang, country = country, titles = titles, description = description,
             tags = tags, hashtags = hashtags, ideas = ideas, score = score, volume = volume,
-            competition = competition, online = online, platform = platform,
+            competition = competition, online = online, platform = platform, niche = niche,
         )
         return full.copy(pro = pro)
     }
@@ -253,7 +273,7 @@ object SeoEngine {
         for (attempt in 0 until 10) {
             val rel = if (attempt == 0) ideas.drop(3) + ideas.take(3) else ideas.shuffled(rnd)
             val m = if (attempt == 0) mods.drop(1) + mods.take(1) else mods.shuffled(rnd)
-            for (t in headlines(r.platform, r.keyword, rel, m, r.lang, round * 3 + attempt)) {
+            for (t in headlines(r.platform, r.keyword, rel, m, r.lang, round * 3 + attempt, r.niche)) {
                 if (t.lowercase() !in seen) fresh += t
             }
             if (fresh.size >= 12) break
@@ -261,12 +281,135 @@ object SeoEngine {
         return fresh.take(12).toList()
     }
 
-    fun headlines(platform: Platform, keyword: String, relevant: List<String>, mods: List<String>, lang: String, seed: Int): List<String> =
-        if (platform == Platform.YouTube) titles(keyword, relevant, mods, lang, seed)
-        else hooks(platform, keyword, relevant, mods, lang, seed)
+    fun headlines(
+        platform: Platform, keyword: String, relevant: List<String>, mods: List<String>, lang: String, seed: Int,
+        niche: Niche = Niche.General,
+    ): List<String> =
+        if (platform == Platform.YouTube) titles(keyword, relevant, mods, lang, seed, niche)
+        else hooks(platform, keyword, relevant, mods, lang, seed, niche)
 
-    fun titles(keyword: String, relevant: List<String>, mods: List<String>, lang: String, seed: Int): List<String> {
+    /** Words that only describe the format, removed to get the subject ("chicken biryani recipe" -> "Chicken Biryani"). */
+    private val formatWords = setOf(
+        "recipe", "recipes", "tutorial", "review", "gameplay", "vlog", "tips", "tricks", "guide", "easy", "how", "to",
+        "make", "kaise", "banaye", "banane", "ka", "tarika", "tareeqa", "best", "new", "full", "complete",
+    )
+
+    /** The subject of the keyword in Title Case, without format words; falls back to the whole keyword. */
+    fun subject(keyword: String): String {
+        val w = keyword.split(" ").filter { it.isNotBlank() && it.lowercase() !in formatWords }
+        return titleCase(if (w.isEmpty()) keyword else w.joinToString(" "))
+    }
+
+    /** YouTube title templates for one niche. [k] = keyword, [d] = subject, [y] = year. */
+    private fun nicheTitles(n: Niche, k: String, d: String, y: Int, urdu: Boolean): List<String> = when (n) {
+        Niche.Recipe -> listOf(
+            "$d Recipe | Restaurant Style at Home ($y)", "Perfect $d at Home – Easy Step by Step Recipe",
+            "$d Recipe for Beginners (No Fail Method)", "The Secret to Perfect $d Every Time",
+            "Easy $d Recipe in 30 Minutes", "How to Make $d – Simple & Tasty",
+            "Mistakes That Ruin Your $d (And How to Fix Them)", "Authentic $d Recipe | Full Method",
+            "$d Like a Pro Chef – Tips Nobody Tells You",
+        ) + if (urdu) listOf("$d Banane Ka Asaan Tareeqa | Ghar Par ($y)", "Restaurant Jaisi $d Ghar Mein Banayein") else emptyList()
+        Niche.Gaming -> listOf(
+            "$k Gameplay – Best Moments ($y)", "$k Tips & Tricks to Win Every Match", "$k: Pro Settings & Secrets Revealed",
+            "Beginner to Pro in $d – Full Guide", "Top 10 $d Tricks Only Pros Know", "$d Update $y – Everything New",
+            "How to Get Better at $d Fast", "$k – Insane Moments You Won't Believe",
+        ) + if (urdu) listOf("$d Mein Pro Kaise Banein? Asaan Tips ($y)") else emptyList()
+        Niche.Tech -> listOf(
+            "$d Review – Worth It in $y?", "$d: Honest Review After 30 Days", "$d – Hidden Features You Didn't Know",
+            "$d Tips & Tricks Every User Should Know", "Should You Buy $d? Pros & Cons", "$d Setup Guide – Step by Step",
+            "Top 10 $d Settings to Change Now", "$d Problems Fixed – Easy Solutions",
+        ) + if (urdu) listOf("$d Ki Poori Maloomat | Urdu/Hindi Review ($y)") else emptyList()
+        Niche.Education -> listOf(
+            "$k – Complete Lesson for Beginners", "Learn $d in 10 Minutes (Easy Explanation)", "$d Explained Simply | Step by Step",
+            "$d Full Course ($y) – From Zero to Pro", "$d: Important Questions & Tips", "Top Mistakes Students Make in $d",
+            "How to Understand $d Easily",
+        ) + if (urdu) listOf("$d Asaan Alfaaz Mein | Urdu/Hindi Lecture") else emptyList()
+        Niche.Fitness -> listOf(
+            "$k – Best Routine for Fast Results", "$d at Home (No Equipment Needed)", "$d for Beginners: Do This Every Day",
+            "I Did $d for 30 Days – Here's What Happened", "$d Mistakes That Stop Your Progress",
+            "10 Minute $d You Can Do Anywhere",
+        ) + if (urdu) listOf("$d Ghar Par Kaise Karein | Asaan Tareeqa") else emptyList()
+        Niche.Beauty -> listOf(
+            "$k – Easy Look for Beginners", "$d Tutorial Step by Step ($y)", "$d Tips for Glowing Results",
+            "Affordable $d Routine That Really Works", "$d Mistakes to Avoid", "$d Ideas You'll Love ($y)",
+        ) + if (urdu) listOf("$d Ka Asaan Tareeqa | Ghar Par") else emptyList()
+        Niche.Travel -> listOf(
+            "$d Travel Guide ($y) – Everything You Need", "$d Trip: Best Places to Visit", "$d on a Budget – Full Plan & Cost",
+            "Things to Know Before Visiting $d", "$d Tour: Hotels, Food & Tips", "$d Vlog – Most Beautiful Places",
+        ) + if (urdu) listOf("$d Ki Sair | Poori Maloomat ($y)") else emptyList()
+        Niche.Islamic -> listOf(
+            "$k – Complete Explanation", "$k | Must Watch for Every Muslim", "Learn $d – Easy Step by Step",
+            "$d: Questions & Answers", "Beautiful $d ($y)", "$d – Virtues & Benefits",
+        ) + if (urdu) listOf("$d Ki Fazilat | Asaan Alfaaz Mein") else emptyList()
+        Niche.Music -> listOf(
+            "$k – Cover ($y)", "$d – Easy Tutorial for Beginners", "Learn $d in 10 Minutes", "$d – Live Performance",
+            "$d | Best Version You'll Hear Today",
+        )
+        Niche.Business -> listOf(
+            "$k – Complete Guide for Beginners ($y)", "How to Start $d – Step by Step", "$d: Step by Step Plan That Works",
+            "$d Mistakes Beginners Make", "$d Tips to Grow Faster", "Is $d Worth It in $y? Honest Truth",
+        ) + if (urdu) listOf("$d Kaise Shuru Karein? Poori Guide ($y)") else emptyList()
+        Niche.Vlog -> listOf(
+            "$k – A Day in My Life", "$d Vlog | Full Day ($y)", "$d – Fun Family Moments", "My $d Routine – Real & Honest",
+            "$d: Behind the Scenes",
+        )
+        Niche.Comedy -> listOf(
+            "$k – Try Not to Laugh", "$d Funny Moments Compilation", "Best $d Comedy ($y)", "$d – Wait for the End!",
+        )
+        Niche.General -> emptyList()
+    }
+
+    /** Short-video hooks for one niche. */
+    private fun nicheHooks(n: Niche, k: String, d: String): List<String> = when (n) {
+        Niche.Recipe -> listOf("This $d recipe is too easy 😍", "Restaurant style $d at home 🔥", "Save this $d recipe for later 📌")
+        Niche.Gaming -> listOf("Only pros know this $d trick 🎮", "$d clutch moment 🔥", "Try this $d setting now ⚙️")
+        Niche.Tech -> listOf("Hidden $d feature you need 📱", "$d: worth it or not? 🤔", "Change this $d setting now ⚙️")
+        Niche.Education -> listOf("Learn $d in 60 seconds 📚", "$d made simple ✅", "Save this before your exam 📌")
+        Niche.Fitness -> listOf("Do this $d every day 💪", "$d for beginners – no equipment 🏠", "Stop doing $d wrong ❌")
+        Niche.Beauty -> listOf("Easy $d look in minutes 💄", "$d glow-up tip ✨", "Save this $d idea 📌")
+        Niche.Travel -> listOf("Hidden gem: $d 🌍", "Save this $d travel tip ✈️", "$d on a budget 💸")
+        Niche.Islamic -> listOf("$d – share this with your family 🤲", "Beautiful $d ✨", "Learn $d the easy way 📖")
+        Niche.Music -> listOf("$d cover – how did I do? 🎤", "Learn $d in 60 seconds 🎶")
+        Niche.Business -> listOf("$d tip that saves you hours 💼", "Start $d the right way ✅")
+        Niche.Vlog -> listOf("A day in my life: $d ☀️", "$d vlog – come with me 🎥")
+        Niche.Comedy -> listOf("Wait for the end 😂 $d", "$d gone funny 🤣")
+        Niche.General -> emptyList()
+    }
+
+    /**
+     * Estimated click-through quality of a title or hook (0–99): good length, keyword early,
+     * a number, a separator ( | : – ( ), a power word and a question/exclamation all help.
+     */
+    fun titleScore(title: String, keyword: String, max: Int): Int {
+        var s = 30
+        val len = title.length
+        val ideal = if (max >= 70) 40..60 else (max / 3)..(max * 3 / 4)
+        s += when {
+            len in ideal -> 18
+            len <= max -> 8
+            else -> -20
+        }
+        val i = title.lowercase().indexOf(keyword.lowercase())
+        s += when {
+            i in 0..39 -> 18
+            i >= 0 -> 6
+            subject(keyword).lowercase().let { title.lowercase().contains(it) } -> 10
+            else -> 0
+        }
+        if (title.any { it.isDigit() }) s += 7
+        if (listOf("(", "|", ":", "–").any { it in title }) s += 5
+        val power = setOf(
+            "easy", "best", "secret", "secrets", "complete", "ultimate", "perfect", "honest", "fast", "simple",
+            "pro", "mistakes", "hidden", "must", "beginners", "step", "tips", "authentic", "asaan",
+        )
+        if (title.lowercase().split(Regex("[^\\p{L}]+")).any { it in power }) s += 8
+        if ('?' in title || '!' in title) s += 3
+        return s.coerceIn(0, 99)
+    }
+
+    fun titles(keyword: String, relevant: List<String>, mods: List<String>, lang: String, seed: Int, niche: Niche = Niche.General): List<String> {
         val k = titleCase(keyword)
+        val d = subject(keyword)
         val m1 = mods.getOrNull(0)?.let { titleCase(it) } ?: "Guide"
         val m2 = mods.getOrNull(1)?.let { titleCase(it) } ?: "Tips"
         val y = year
@@ -279,7 +422,6 @@ object SeoEngine {
             "$k Explained in 10 Minutes",
             "Stop Making These $k Mistakes!",
             "The Ultimate $k Guide ($y Update)",
-            "I Tried $k for 30 Days – Here's What Happened",
             "$k: Secrets Nobody Tells You",
             "$k $m1 & $m2 – Full Tutorial",
             "Best $k Tricks for Fast Results ($y)",
@@ -289,7 +431,6 @@ object SeoEngine {
             "Why Your $k Isn't Working (And How to Fix It)",
             "$k Hacks Everyone Should Know",
             "$k: Everything You Need to Know",
-            "My Honest $k Review ($y)",
             "$k – Do This Before You Start",
             "5 Easy $k Ideas for Beginners",
             "$k in Under 5 Minutes",
@@ -305,63 +446,101 @@ object SeoEngine {
         // Real searched phrases make the strongest titles; keep the short, generic ones.
         top.filter { it.split(" ").size <= keyword.split(" ").size + 2 }
             .forEachIndexed { i, s -> templates.add(1 + i * 2, "$s | ${suffix[i % 6]}") }
-        return rotate(templates, 20, 70, seed, k)
+        val special = nicheTitles(niche, k, d, y, urduish(lang))
+        if (niche == Niche.General) return rotate(templates, 20, 70, seed, k, keyword)
+        // A known niche: its own titles plus real search phrases lead; only a few safe general ones are added.
+        val phrases = top.filter { it.split(" ").size <= keyword.split(" ").size + 2 }.mapIndexed { i, s -> "$s | ${suffix[i % 6]}" }
+        val safe = listOf(
+            "$k: Everything You Need to Know", "10 $d Tips You Must Know in $y", "$k – Watch This First!",
+            "$k in $y: What Really Works", "Stop Making These $d Mistakes!",
+        )
+        return rotate(special + phrases + safe, 20, 70, seed, k, keyword, boost = (special + phrases).toSet())
     }
 
     /** Short scroll-stopping first lines for TikTok, Instagram and Facebook. */
-    fun hooks(platform: Platform, keyword: String, relevant: List<String>, mods: List<String>, lang: String, seed: Int): List<String> {
+    fun hooks(platform: Platform, keyword: String, relevant: List<String>, mods: List<String>, lang: String, seed: Int, niche: Niche = Niche.General): List<String> {
         val k = titleCase(keyword)
+        // Keyword as typed, but with fixed brand spellings ("iphone" -> "iPhone").
+        val kwd = keyword.split(" ").joinToString(" ") { fixedCase[it.lowercase()] ?: it }
         val m1 = mods.getOrNull(0) ?: "tips"
         val y = year
         val templates = mutableListOf(
-            "POV: you finally learned $keyword the right way 😮",
-            "Nobody tells you this about $keyword 🤫",
+            "POV: you finally learned $kwd the right way 😮",
+            "Nobody tells you this about $kwd 🤫",
             "$k in 30 seconds ⏱️ Save this!",
-            "Stop scrolling if you love $keyword 👀",
-            "3 $keyword $m1 you need to try in $y 🔥",
-            "This $keyword hack changed everything ✨",
-            "Wait for the end… $keyword like you've never seen 😍",
-            "Rate this $keyword from 1–10 👇",
-            "Things I wish I knew before $keyword 💡",
-            "Easy $keyword anyone can do ✅",
-            "Don't make this $keyword mistake ❌",
-            "Save this for your next $keyword 📌",
-            "The $keyword trick you'll wish you knew sooner 😱",
+            "Stop scrolling if you love $kwd 👀",
+            "3 $kwd $m1 you need to try in $y 🔥",
+            "This $kwd hack changed everything ✨",
+            "Wait for the end… $kwd like you've never seen 😍",
+            "Rate this $kwd from 1–10 👇",
+            "Things I wish I knew before $kwd 💡",
+            "Easy $kwd anyone can do ✅",
+            "Don't make this $kwd mistake ❌",
+            "Save this for your next $kwd 📌",
+            "The $kwd trick you'll wish you knew sooner 😱",
             "$k but make it easy ✨",
-            "Try this $keyword idea today 👇",
-            "Watch this before your next $keyword 🎯",
+            "Try this $kwd idea today 👇",
+            "Watch this before your next $kwd 🎯",
             "$k level: expert 🔥",
-            "Don't skip this $keyword tip ⏭️",
+            "Don't skip this $kwd tip ⏭️",
         )
         if (platform == Platform.Facebook) {
             templates.add(0, "$k: the complete guide everyone is sharing")
-            templates.add(3, "Tag a friend who needs to see this $keyword 👇")
+            templates.add(3, "Tag a friend who needs to see this $kwd 👇")
         }
-        if (platform == Platform.Instagram) templates.add(1, "Your sign to try $keyword today ✨")
+        if (platform == Platform.Instagram) templates.add(1, "Your sign to try $kwd today ✨")
         if (urduish(lang)) {
             templates.add(1, "$k ka sab se asaan tareeqa 😍")
-            templates.add(4, "Yeh $keyword trick koi nahi batata 🤫")
+            templates.add(4, "Yeh $kwd trick koi nahi batata 🤫")
         }
         relevant.take(4).forEachIndexed { i, s -> templates.add(2 + i * 3, "${titleCase(s)} 🔥 (save this)") }
-        return rotate(templates, 15, platform.headlineMax, seed, k)
+        val special = nicheHooks(niche, k, subject(keyword))
+        templates.addAll(0, special)
+        return rotate(templates, 15, platform.headlineMax, seed, k, keyword, boost = special.toSet())
     }
 
-    private fun rotate(templates: List<String>, min: Int, max: Int, seed: Int, fallback: String): List<String> {
-        // "Tips Tips" -> "Tips" when the keyword already ends with the template word.
-        val pool = templates.map { it.replace(Regex("\\s+"), " ").trim().replace(Regex("(?i)\\b(\\w+) \\1\\b"), "$1") }.filter { it.length in min..max }.distinct()
+    /** "Tips Tips" -> "Tips" when the keyword already ends with the template word. */
+    private fun tidy(t: String) = t.replace(Regex("\\s+"), " ").trim().replace(Regex("(?i)\\b(\\w+) \\1\\b"), "$1")
+
+    /**
+     * Cleans, de-duplicates and ranks headlines by [titleScore]; headlines in [boost] (made for the
+     * detected niche or taken from real searches) get extra points. [seed] rotates the list.
+     */
+    private fun rotate(
+        templates: List<String>, min: Int, max: Int, seed: Int, fallback: String, keyword: String,
+        boost: Set<String> = emptySet(),
+    ): List<String> {
+        val boosted = boost.map { tidy(it) }.toSet()
+        val cleaned = templates.map { tidy(it) }.filter { it.length in min..max }.distinct()
+        // Drop near-duplicates: titles that use (almost) the same words as one already kept.
+        val pool = mutableListOf<String>()
+        val seen = mutableListOf<Set<String>>()
+        for (t in cleaned) {
+            val w = t.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 1 }.toSet()
+            if (seen.any { o -> o.isNotEmpty() && (w intersect o).size * 10 >= maxOf(w.size, o.size) * 8 }) continue
+            pool += t; seen += w
+        }
         if (pool.isEmpty()) return listOf(fallback.take(max))
-        val start = (seed * 7) % pool.size
-        return (pool.drop(start) + pool.take(start)).take(12)
+        // Best estimated click-through first (stable, so equal scores keep their order).
+        val ranked = pool.withIndex().sortedWith(
+            compareByDescending<IndexedValue<String>> { titleScore(it.value, keyword, max) + if (it.value in boosted) 15 else 0 }
+                .thenBy { it.index },
+        ).map { it.value }
+        val start = (seed * 7) % ranked.size
+        return (ranked.drop(start) + ranked.take(start)).take(12)
     }
 
     /** YouTube tags box: fits in 500 characters. */
-    fun tags(kw: String, relevant: List<String>, mods: List<String>): List<String> {
+    fun tags(kw: String, relevant: List<String>, mods: List<String>, niche: Niche = Niche.General): List<String> {
+        // Order: exact keyword, real search phrases, keyword + modifier, then broad niche tags.
         val cands = mutableListOf(kw)
         cands += relevant.take(25)
-        cands += mods.take(6).map { "$kw $it" }
-        cands += listOf("$kw $year", "$kw tutorial", "how to $kw")
-        cands += kw.split(" ").filter { it.length > 3 && it !in stopWords }
-        cands += mods.take(6)
+        cands += mods.filter { it !in weakWords }.take(6).map { "$kw $it" }
+        cands += "$kw $year"
+        if (niche == Niche.General || niche == Niche.Education) cands += listOf("$kw tutorial", "how to $kw")
+        cands += kw.split(" ").filter { it.length > 3 && it !in stopWords && it !in weakWords }
+        cands += niche.broad.take(4).map { spaced(it) }
+        cands += mods.filter { it.length > 3 && it !in weakWords }.take(6)
         val out = mutableListOf<String>()
         var chars = 0
         for (c in cands.map { it.trim() }.distinct()) {
@@ -375,39 +554,50 @@ object SeoEngine {
     }
 
     /** TikTok/Instagram/Facebook search keywords: say them in the video, on-screen text and caption. */
-    fun keywords(kw: String, relevant: List<String>, mods: List<String>): List<String> {
-        val cands = mutableListOf(kw) + relevant.take(20) + mods.take(5).map { "$kw $it" }
+    fun keywords(kw: String, relevant: List<String>, mods: List<String>, niche: Niche = Niche.General): List<String> {
+        val cands = mutableListOf(kw) + relevant.take(20) + mods.take(5).map { "$kw $it" } + niche.broad.take(3).map { spaced(it) }
         return cands.map { it.trim() }.filter { it.length in 2..50 }.distinctBy { it.lowercase() }.take(20)
     }
 
-    fun hashtags(platform: Platform, kw: String, relevant: List<String>, mods: List<String>): List<String> {
-        val cands = mutableListOf(camel(kw))
-        cands += relevant.take(8).map { camel(it) }
-        cands += kw.split(" ").filter { it.length > 3 && it !in stopWords }.map { camel(it) }
-        cands += mods.take(10).map { camel(it) }
+    /** "HomeCooking" -> "home cooking". */
+    private fun spaced(tag: String): String = tag.replace(Regex("(?<=[a-z])(?=[A-Z])"), " ").lowercase()
+
+    /**
+     * Hashtags mixed in three levels: specific (the keyword and real search phrases), niche
+     * (keyword + modifiers) and broad niche tags. The first 3 – shown above a YouTube title –
+     * are the keyword, the top search phrase and one broad tag. No empty "#Viral"/"#FYP" tags.
+     */
+    fun hashtags(platform: Platform, kw: String, relevant: List<String>, mods: List<String>, niche: Niche = Niche.General): List<String> {
+        val specific = (listOf(camel(kw)) + relevant.take(8).map { camel(it) }).toMutableList()
+        val broad = niche.broad.toMutableList()
+        val cands = mutableListOf<String>()
+        cands += specific.removeAt(0)
+        specific.removeFirstOrNull()?.let { cands += it }
+        broad.removeFirstOrNull()?.let { cands += it }
+        specific.removeFirstOrNull()?.let { cands += it }
+        broad.removeFirstOrNull()?.let { cands += it }
+        if (platform == Platform.YouTube && kw.contains("short")) cands.add(1, "Shorts")
+        cands += specific
+        cands += kw.split(" ").filter { it.length > 4 && it !in stopWords && it !in weakWords }.map { camel(it) }
+        cands += mods.filter { it.length > 3 && it !in weakWords }.take(8).map { camel("$kw $it") }
+        cands += broad
         cands += relevant.drop(8).take(20).map { camel(it) }
-        cands += mods.take(6).map { camel("$kw $it") }
-        cands += listOf(camel("$kw $year"), camel("$kw tips"), camel("$kw ideas"), "Trending", "Viral")
-        when (platform) {
-            Platform.YouTube -> if (kw.contains("short")) cands.add(1, "Shorts")
-            Platform.TikTok -> cands.addAll(1, listOf("FYP", "ForYou"))
-            Platform.Instagram -> cands.add(1, "Reels")
-            Platform.Facebook -> {}
-        }
+        cands += listOf(camel("$kw $year"), camel("$kw tips"), camel("$kw ideas"))
         return cands.filter { it.length in 2..24 }.distinctBy { it.lowercase() }.take(platform.maxHashtags).map { "#$it" }
     }
 
-    fun description(keyword: String, title: String, relevant: List<String>, hashtags: List<String>, lang: String): String {
+    fun description(keyword: String, title: String, relevant: List<String>, hashtags: List<String>, lang: String, niche: Niche = Niche.General): String {
         val k = titleCase(keyword)
         val s = relevant.take(20)
         val learn = s.take(8).joinToString("\n") { "✅ ${titleCase(it)}" }
-        val related = s.take(15).joinToString(", ")
+        // A short, natural list – long keyword lists in descriptions look like spam to YouTube.
+        val related = s.take(10).joinToString(", ")
         val also = s.take(3).joinToString(", ").ifBlank { keyword }
         val more = s.drop(3).take(3).joinToString(", ").ifBlank { "$keyword tips" }
         val faq = s.filter { it.startsWith("how ") || it.startsWith("what ") || it.startsWith("why ") || it.startsWith("can ") }
             .take(3).ifEmpty { listOf("how to $keyword", "what is the best way to $keyword", "is $keyword easy for beginners") }
         val urdu = if (urduish(lang)) {
-            "\n\nIs video mein hum $keyword ko asaan alfaaz mein step by step samjhenge. Agar aap $also dhoond rahe hain to yeh video aap ke liye hai. Video aakhir tak zaroor dekhein!"
+            "\n\nIs video mein hum $keyword ko asaan alfaaz mein step by step samjhenge. Agar aap $also dhoond rahe hain to yeh video aap ke liye hai. Har step ko dhyan se dekhein aur apne sawal comment mein zaroor likhein. Video aakhir tak zaroor dekhein!"
         } else ""
         return buildString {
             append(title).append("\n\n")
@@ -416,9 +606,10 @@ object SeoEngine {
             append(urdu)
             append("\n\n👉 What you will learn in this video:\n").append(learn)
             append("\n\n💡 Why watch this video?\nMost $keyword videos skip the small details that make the biggest difference. Here you get a clear, simple and complete $keyword guide with real examples, common mistakes to avoid and tips you can use today.")
-            append("\n\n⏱️ Timestamps:\n00:00 Intro\n00:30 What is $k?\n01:30 What you need\n02:30 Step by step\n05:00 Pro tips\n07:00 Common mistakes\n08:30 Final result & conclusion\n(Edit the timestamps to match your video)")
+            append("\n\n⏱️ Timestamps:\n").append(niche.chapters.joinToString("\n").replace("What is it?", "What is $k?"))
+            append("\n(Edit the timestamps to match your video)")
             append("\n\n❓ Frequently asked questions:\n")
-            faq.forEach { q -> append("• ${titleCase(q).trimEnd('?')}? – Watch the full video, we answer it step by step.\n") }
+            faq.forEach { q -> append("• ${titleCase(q).trimEnd('?')}?\n  We answer this step by step in the video – check the timestamps above.\n") }
             append("\n🔔 Subscribe and turn on notifications for more videos about $keyword.\n👍 Like  💬 Comment your questions  🔁 Share with a friend who needs this!")
             append("\n\n📌 Watch next: more $keyword videos on this channel.")
             append("\n\n🔎 Related searches:\n").append(related)
@@ -427,7 +618,7 @@ object SeoEngine {
     }
 
     /** Caption for TikTok / Instagram / Facebook: hook first, keywords in natural sentences, CTA, hashtags. */
-    fun caption(platform: Platform, keyword: String, hook: String, relevant: List<String>, hashtags: List<String>, lang: String): String {
+    fun caption(platform: Platform, keyword: String, hook: String, relevant: List<String>, hashtags: List<String>, lang: String, niche: Niche = Niche.General): String {
         val s = relevant.take(10)
         val also = s.take(3).joinToString(", ").ifBlank { keyword }
         val urdu = if (urduish(lang)) "\n\nPoori video dekhein aur apni raaye comment mein batayein! 👇" else ""

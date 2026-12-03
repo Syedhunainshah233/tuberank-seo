@@ -6,7 +6,7 @@ hashtags, an SEO score out of 100, a checklist and video ideas. Free to use, mon
 
 - Repo: https://github.com/Syedhunainshah233/tuberank-seo
 - Package name: `com.syedtechdevelopers.tuberankseo`
-- Current version: **1.0.9** (versionCode **10**) – see `CHANGELOG.md`
+- Current version: **1.0.10** (versionCode **11**) – see `CHANGELOG.md`
 - Play Store (after public launch): https://play.google.com/store/apps/details?id=com.syedtechdevelopers.tuberankseo
 
 ## Tech stack
@@ -27,27 +27,28 @@ hashtags, an SEO score out of 100, a checklist and video ideas. Free to use, mon
 
 | File | What it does |
 |---|---|
-| `MainActivity.kt` | Splash, starts ads, `App()` shell: tabs (Generate / History / Settings), result screen, Settings pages (Shop, Diamond history), bottom banner |
-| `AppViewModel.kt` | All app state: keyword, platform, language/region, results, history, free limit (5/day), PRO timer, diamonds |
+| `MainActivity.kt` | Splash, starts ads, `App()` shell: tabs (Generate / History / Settings), result screen, bottom banner |
+| `AppViewModel.kt` | All app state: keyword, platform, language/region, results, history, free limit (5/day), PRO timer |
 | `data/Suggest.kt` | Fetches real search suggestions from `suggestqueries.google.com` (`ds=yt` for YouTube, web for others), ranks phrases |
+| `data/Niche.kt` | Niche detection (Recipe, Gaming, Tech, …) with niche words, broad hashtags and YouTube chapters |
 | `data/SeoEngine.kt` | Builds results per `Platform` (limits, titles/hooks, long description/caption, tags/keywords, hashtags, score, checklist). `basic()` = free view |
-| `data/Store.kt` | SharedPreferences: settings, history (50), free-limit counters, PRO time, diamonds + diamond log (500) |
+| `data/Store.kt` | SharedPreferences: settings, history (50), free-limit counters, PRO time (old diamond keys are unused since 1.0.10) |
 | `ads/Ads.kt` | All ads: consent (UMP), background SDK init, app open, banner, interstitial, rewarded, native (cached per slot) |
 | `ui/HomeScreen.kt` | Platform tabs, keyword box, language/region pickers, Generate button, plan card, recent searches |
 | `ui/ResultScreen.kt` | Compact SEO score, tabs (Titles, Description, Tags, Hashtags, Ideas, SEO Check), copy/share, locked PRO previews |
 | `ui/Pro.kt` | Plan card, daily-limit dialog, FREE PRO dialog (watch 5 ads), `LockedPreview` (blurred PRO content + unlock button) |
-| `ui/Diamonds.kt` | Diamond card in Settings (Earn Diamonds = 1 ad → +1 💎), Diamond history, Shop "coming soon" |
 | `ui/OtherScreens.kt` | History tab, Settings tab |
 | `ui/Theme.kt` | Red/black colours (`C`), theme, languages and regions lists |
-| `ui/PlatformIcons.kt` | Platform icon mapping (`res/drawable-nodpi/pf_*.png`) |
+| `ui/PlatformIcons.kt` | Platform icon mapping to our own neutral icons (`pf_video`, `pf_shorts`, `pf_photo`, `pf_social`) – never the official logos |
 
 ## Product rules (keep these)
 
 - **Free:** 5 generations per day (resets at midnight), Basic SEO ≈ 50–60/100.
 - **PRO:** watch 5 rewarded ads → PRO free for 5 hours: unlimited generations, full results, 100/100 checklist. **No payment, ever.** Progress (x/5) is saved.
-- Every tap on **Generate** shows an interstitial (min 15 s between full-screen ads).
+- Every **3rd** tap on **Generate** shows an interstitial (min 15 s between full-screen ads). Changed from every tap in 1.0.10 after OPPO flagged the app as a "risk app".
 - Locked tabs show the PRO version **blurred** with "Watch 5 ads • Unlock FREE". The overlay must take all taps (bug fixed in 1.0.7).
-- **Diamonds:** 1 fully watched rewarded ad = +1 💎; each one is logged with date/time; Shop is "coming soon". Diamonds have no cash value (see Terms).
+- **No Diamonds / Shop / "earn" rewards** (removed in 1.0.10): reward-for-ads features make stores treat the app as an earning/gambling-risk app. Rewarded ads only unlock PRO.
+- **No official platform logos** in the app or store screenshots (impersonation risk); use our own icons and plain names.
 - Hashtags: YouTube max 15 (more = YouTube ignores all), TikTok/Facebook up to 20, Instagram max 5. Free = 5.
 - Never claim guaranteed rankings ("100% rank"); scores are estimates. Not affiliated with YouTube/Google/TikTok/Meta.
 - "More titles" button and Google login were **removed on purpose** – don't bring them back unless asked.
@@ -63,8 +64,8 @@ Debug builds use Google **test** IDs; release builds use the real IDs below (`ap
 | App ID | – | `ca-app-pub-8064134362670148~9344795441` |
 | App open | Launch and return to app | `ca-app-pub-8064134362670148/8794131106` |
 | Banner | Bottom of every screen | `ca-app-pub-8064134362670148/1466305423` |
-| Interstitial | Every Generate tap | `ca-app-pub-8064134362670148/2658686333` |
-| Rewarded | FREE PRO (5 ads) and Earn Diamonds | `ca-app-pub-8064134362670148/8139524983` |
+| Interstitial | Every 3rd Generate tap | `ca-app-pub-8064134362670148/2658686333` |
+| Rewarded | FREE PRO (5 ads) | `ca-app-pub-8064134362670148/8139524983` |
 | Rewarded interstitial | Not used any more (unit still exists in AdMob) | `ca-app-pub-8064134362670148/9452606651` |
 | Native | Home, results, history (cached per slot) | `ca-app-pub-8064134362670148/6826443316` |
 
@@ -107,4 +108,9 @@ Update privacy/terms whenever data use, ads partners or rewards change.
 - App in **Closed testing (Alpha)**, Pakistan only. Needs **12 opted-in testers for 14 days** before applying for production.
 - Store listing: category Tools; tags Business, Productivity, Social, Tools, Video editing; content rating 3+; target audience 16+; Data safety filled (ads data via AdMob/Unity).
 - Trader status still to declare (non-trader ⇒ exclude EU/EEA/UK countries in production).
-- Other stores: OPPO App Market (individual account pending approval). AppLovin rejected new publishers (Nov 2026).
+- **OPPO App Market:** app ID 38204064, category Tool Apps → Tools, English only, all regions except Europe, Indonesia, China, Iran, Syria, Cuba.
+  1.0.9 was rejected on 1 Dec 2026 as a "risk app" (silly tool / gambling risk / disguised app) → 1.0.10 removes Diamonds, real logos and reduces interstitials.
+  Upload the GitHub release `TubeRankSEO.apk` (signed with the upload key).
+- **Android developer verification:** package registered in Play Console; the upload key `EE:AD:57…` was added there on 1 Dec 2026 so the OPPO/other-store APK verifies (OPPO "Adv Status: Verified").
+- **AdMob:** the real app is `~9344795441`. A duplicate app `~2530900656` was created by mistake for OPPO – link stores only to `~9344795441` (after the store listing is public) and hide the duplicate.
+- AppLovin rejected new publishers (Nov 2026).
