@@ -6,7 +6,7 @@ hashtags, an SEO score out of 100, a checklist and video ideas. Free to use, mon
 
 - Repo: https://github.com/Syedhunainshah233/tuberank-seo
 - Package name: `com.syedtechdevelopers.tuberankseo`
-- Current version: **1.0.10** (versionCode **11**) – see `CHANGELOG.md`
+- Current version: **1.0.11** (versionCode **12**) – see `CHANGELOG.md`
 - Play Store (after public launch): https://play.google.com/store/apps/details?id=com.syedtechdevelopers.tuberankseo
 
 ## Tech stack
@@ -56,18 +56,18 @@ hashtags, an SEO score out of 100, a checklist and video ideas. Free to use, mon
 
 ## Ads
 
-AdMob account: publisher `pub-8064134362670148` (Google account syedhunainshah778896543@gmail.com).
+AdMob account: publisher `pub-7604050653942088` (new account since 1.0.11, Dec 2026). The old account `pub-8064134362670148` was closed – never use its IDs again.
 Debug builds use Google **test** IDs; release builds use the real IDs below (`app/build.gradle.kts`).
 
 | Format | Where | Real ad unit ID |
 |---|---|---|
-| App ID | – | `ca-app-pub-8064134362670148~9344795441` |
-| App open | Launch and return to app | `ca-app-pub-8064134362670148/8794131106` |
-| Banner | Bottom of every screen | `ca-app-pub-8064134362670148/1466305423` |
-| Interstitial | Every 3rd Generate tap | `ca-app-pub-8064134362670148/2658686333` |
-| Rewarded | FREE PRO (5 ads) | `ca-app-pub-8064134362670148/8139524983` |
-| Rewarded interstitial | Not used any more (unit still exists in AdMob) | `ca-app-pub-8064134362670148/9452606651` |
-| Native | Home, results, history (cached per slot) | `ca-app-pub-8064134362670148/6826443316` |
+| App ID | – | `ca-app-pub-7604050653942088~9543941691` |
+| App open | Launch and return to app | `ca-app-pub-7604050653942088/8701954117` |
+| Banner | Bottom of every screen (unit "Banner-bottom-rank"; a "Banner-top-rank" unit `ca-app-pub-7604050653942088/4208175330` also exists, unused) | `ca-app-pub-7604050653942088/1098475464` |
+| Interstitial | Every 3rd Generate tap | `ca-app-pub-7604050653942088/7580444132` |
+| Rewarded | FREE PRO (5 ads) | `ca-app-pub-7604050653942088/6929707441` |
+| Rewarded interstitial | Not used any more (unit still exists in AdMob) | `ca-app-pub-7604050653942088/3058424397` |
+| Native | Home, results, history (cached per slot) | `ca-app-pub-7604050653942088/2328117450` |
 
 **Unity Ads (AdMob mediation, bidding):** Game ID `800456879`, Organization core ID `18968557644569`,
 placements `BP_Banner_Android`, `BP_Interstitial_Android`, `BP_Rewarded_Android`.
@@ -112,5 +112,5 @@ Update privacy/terms whenever data use, ads partners or rewards change.
   1.0.9 was rejected on 1 Dec 2026 as a "risk app" (silly tool / gambling risk / disguised app) → 1.0.10 removes Diamonds, real logos and reduces interstitials.
   Upload the GitHub release `TubeRankSEO.apk` (signed with the upload key).
 - **Android developer verification:** package registered in Play Console; the upload key `EE:AD:57…` was added there on 1 Dec 2026 so the OPPO/other-store APK verifies (OPPO "Adv Status: Verified").
-- **AdMob:** the real app is `~9344795441`. A duplicate app `~2530900656` was created by mistake for OPPO – link stores only to `~9344795441` (after the store listing is public) and hide the duplicate.
+- **AdMob:** new account app `ca-app-pub-7604050653942088~9543941691`, linked to Google Play. Unity mediation groups must be set up again in the new account.
 - AppLovin rejected new publishers (Nov 2026).

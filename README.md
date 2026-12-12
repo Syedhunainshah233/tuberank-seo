@@ -17,7 +17,7 @@ Android app (Kotlin + Jetpack Compose) by **SyedTechdevelopers** that generates 
 | Native | Inside results, home and history |
 
 Ad unit IDs live in `app/build.gradle.kts`: **debug** builds use Google test ads, **release**
-builds use the real TubeRank SEO units (App ID `ca-app-pub-8064134362670148~9344795441`).
+builds use the real TubeRank SEO units (App ID `ca-app-pub-7604050653942088~9543941691`).
 
 ## Release (Play Store)
 Add two repository secrets (Settings → Secrets and variables → Actions):

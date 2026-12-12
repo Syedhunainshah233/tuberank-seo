@@ -12,8 +12,8 @@ android {
         applicationId = "com.syedtechdevelopers.tuberankseo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "1.0.10"
+        versionCode = 12
+        versionName = "1.0.11"
     }
 
     // Play Store upload key comes from GitHub Actions secrets; it is never stored in the repo.
@@ -49,14 +49,14 @@ android {
             buildConfigField("String", "AD_NATIVE", "\"ca-app-pub-3940256099942544/2247696110\"")
         }
         release {
-            // Real TubeRank SEO ad units (AdMob account pub-8064134362670148).
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-8064134362670148~9344795441"
-            buildConfigField("String", "AD_APP_OPEN", "\"ca-app-pub-8064134362670148/8794131106\"")
-            buildConfigField("String", "AD_BANNER", "\"ca-app-pub-8064134362670148/1466305423\"")
-            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-8064134362670148/2658686333\"")
-            buildConfigField("String", "AD_REWARDED", "\"ca-app-pub-8064134362670148/8139524983\"")
-            buildConfigField("String", "AD_REWARDED_INTERSTITIAL", "\"ca-app-pub-8064134362670148/9452606651\"")
-            buildConfigField("String", "AD_NATIVE", "\"ca-app-pub-8064134362670148/6826443316\"")
+            // Real TubeRank SEO ad units (AdMob account pub-7604050653942088).
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-7604050653942088~9543941691"
+            buildConfigField("String", "AD_APP_OPEN", "\"ca-app-pub-7604050653942088/8701954117\"")
+            buildConfigField("String", "AD_BANNER", "\"ca-app-pub-7604050653942088/1098475464\"")
+            buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-7604050653942088/7580444132\"")
+            buildConfigField("String", "AD_REWARDED", "\"ca-app-pub-7604050653942088/6929707441\"")
+            buildConfigField("String", "AD_REWARDED_INTERSTITIAL", "\"ca-app-pub-7604050653942088/3058424397\"")
+            buildConfigField("String", "AD_NATIVE", "\"ca-app-pub-7604050653942088/2328117450\"")
             if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
             // R8: shrink + obfuscate (Play Console "DEX code optimization").
             isMinifyEnabled = true

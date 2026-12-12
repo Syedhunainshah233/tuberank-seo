@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.11
+- Moved to the new AdMob account (pub-7604050653942088): new app ID and ad units
+
 ## 1.0.10
 - Smarter SEO engine: detects the kind of video (Recipe, Gaming, Tech, Education, Fitness, Beauty, Travel, Islamic, Music, Business, Vlog, Comedy) and writes titles, hooks, hashtags and timestamps for it
 - Titles and hooks are ranked by an estimated click-through score; near-duplicate titles removed; brand spellings fixed (iPhone, PUBG, AI…)
