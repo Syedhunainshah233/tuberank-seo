@@ -140,11 +140,11 @@ object Ads {
         )
     }
 
-    /** Generate taps in this app session; an interstitial is offered on every [GENERATE_AD_EVERY]th tap. */
+    /** Generate taps in this app session; an interstitial is offered on every [GENERATE_AD_EVERY]th tap (every tap since 1.0.12). */
     private var generateTaps = 0
-    private const val GENERATE_AD_EVERY = 3
+    private const val GENERATE_AD_EVERY = 1
 
-    /** Shows an interstitial (if one is ready) on every 3rd Generate tap. [onDone] always runs. */
+    /** Shows an interstitial (if one is ready) on every Generate tap (15 s minimum gap). [onDone] always runs. */
     fun onGenerate(activity: Activity?, onDone: () -> Unit) {
         generateTaps++
         val ad = interstitial
@@ -382,7 +382,8 @@ object Ads {
 // ---------- 2. Banner ----------
 
 @Composable
-fun BannerAd(modifier: Modifier = Modifier) {
+/** Adaptive banner. [adUnit] = BuildConfig.AD_BANNER (bottom, default) or BuildConfig.AD_BANNER_TOP (top). */
+fun BannerAd(modifier: Modifier = Modifier, adUnit: String = BuildConfig.AD_BANNER) {
     if (!Ads.ready) return
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val widthDp = maxWidth.value.toInt()
@@ -391,7 +392,7 @@ fun BannerAd(modifier: Modifier = Modifier) {
             factory = { ctx ->
                 AdView(ctx).apply {
                     setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, widthDp))
-                    adUnitId = BuildConfig.AD_BANNER
+                    adUnitId = adUnit
                     loadAd(AdRequest.Builder().build())
                 }
             },

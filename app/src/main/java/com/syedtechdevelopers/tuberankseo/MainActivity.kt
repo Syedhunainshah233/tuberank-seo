@@ -14,6 +14,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -91,9 +92,12 @@ fun App(vm: AppViewModel) {
         Modifier
             .fillMaxSize()
             .background(C.bg)
+            // Status bar space is taken here (the top banner sits right under it), so screens below add none.
+            .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding(),
     ) {
+        BannerAd(adUnit = BuildConfig.AD_BANNER_TOP)
         Box(Modifier.weight(1f)) {
             AnimatedContent(
                 targetState = if (vm.showResult) null else vm.tab,

@@ -6,7 +6,7 @@ hashtags, an SEO score out of 100, a checklist and video ideas. Free to use, mon
 
 - Repo: https://github.com/Syedhunainshah233/tuberank-seo
 - Package name: `com.syedtechdevelopers.tuberankseo`
-- Current version: **1.0.11** (versionCode **12**) – see `CHANGELOG.md`
+- Current version: **1.0.12** (versionCode **13**) – see `CHANGELOG.md`
 - Play Store (after public launch): https://play.google.com/store/apps/details?id=com.syedtechdevelopers.tuberankseo
 
 ## Tech stack
@@ -45,7 +45,8 @@ hashtags, an SEO score out of 100, a checklist and video ideas. Free to use, mon
 
 - **Free:** 5 generations per day (resets at midnight), Basic SEO ≈ 50–60/100.
 - **PRO:** watch 5 rewarded ads → PRO free for 5 hours: unlimited generations, full results, 100/100 checklist. **No payment, ever.** Progress (x/5) is saved.
-- Every **3rd** tap on **Generate** shows an interstitial (min 15 s between full-screen ads). Changed from every tap in 1.0.10 after OPPO flagged the app as a "risk app".
+- Every tap on **Generate** shows an interstitial (min 15 s between full-screen ads) – owner's choice in 1.0.12 (1.0.10–1.0.11 used every 3rd tap after OPPO flagged the app as a "risk app"; go back to every 3rd if a store complains).
+- **Two banners:** top (under the status bar) and bottom (above the tab bar) on every screen, since 1.0.12.
 - Locked tabs show the PRO version **blurred** with "Watch 5 ads • Unlock FREE". The overlay must take all taps (bug fixed in 1.0.7).
 - **No Diamonds / Shop / "earn" rewards** (removed in 1.0.10): reward-for-ads features make stores treat the app as an earning/gambling-risk app. Rewarded ads only unlock PRO.
 - **No official platform logos** in the app or store screenshots (impersonation risk); use our own icons and plain names.
@@ -63,8 +64,9 @@ Debug builds use Google **test** IDs; release builds use the real IDs below (`ap
 |---|---|---|
 | App ID | – | `ca-app-pub-7604050653942088~9543941691` |
 | App open | Launch and return to app | `ca-app-pub-7604050653942088/8701954117` |
-| Banner | Bottom of every screen (unit "Banner-bottom-rank"; a "Banner-top-rank" unit `ca-app-pub-7604050653942088/4208175330` also exists, unused) | `ca-app-pub-7604050653942088/1098475464` |
-| Interstitial | Every 3rd Generate tap | `ca-app-pub-7604050653942088/7580444132` |
+| Banner (bottom) | Bottom of every screen (`AD_BANNER`, unit "Banner-bottom-rank") | `ca-app-pub-7604050653942088/1098475464` |
+| Banner (top) | Top of every screen (`AD_BANNER_TOP`, unit "Banner-top-rank") | `ca-app-pub-7604050653942088/4208175330` |
+| Interstitial | Every Generate tap | `ca-app-pub-7604050653942088/7580444132` |
 | Rewarded | FREE PRO (5 ads) | `ca-app-pub-7604050653942088/6929707441` |
 | Rewarded interstitial | Not used any more (unit still exists in AdMob) | `ca-app-pub-7604050653942088/3058424397` |
 | Native | Home, results, history (cached per slot) | `ca-app-pub-7604050653942088/2328117450` |

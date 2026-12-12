@@ -12,8 +12,8 @@ android {
         applicationId = "com.syedtechdevelopers.tuberankseo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.0.11"
+        versionCode = 13
+        versionName = "1.0.12"
     }
 
     // Play Store upload key comes from GitHub Actions secrets; it is never stored in the repo.
@@ -43,6 +43,7 @@ android {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             buildConfigField("String", "AD_APP_OPEN", "\"ca-app-pub-3940256099942544/9257395921\"")
             buildConfigField("String", "AD_BANNER", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "AD_BANNER_TOP", "\"ca-app-pub-3940256099942544/9214589741\"")
             buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-3940256099942544/1033173712\"")
             buildConfigField("String", "AD_REWARDED", "\"ca-app-pub-3940256099942544/5224354917\"")
             buildConfigField("String", "AD_REWARDED_INTERSTITIAL", "\"ca-app-pub-3940256099942544/5354046379\"")
@@ -53,6 +54,7 @@ android {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-7604050653942088~9543941691"
             buildConfigField("String", "AD_APP_OPEN", "\"ca-app-pub-7604050653942088/8701954117\"")
             buildConfigField("String", "AD_BANNER", "\"ca-app-pub-7604050653942088/1098475464\"")
+            buildConfigField("String", "AD_BANNER_TOP", "\"ca-app-pub-7604050653942088/4208175330\"")
             buildConfigField("String", "AD_INTERSTITIAL", "\"ca-app-pub-7604050653942088/7580444132\"")
             buildConfigField("String", "AD_REWARDED", "\"ca-app-pub-7604050653942088/6929707441\"")
             buildConfigField("String", "AD_REWARDED_INTERSTITIAL", "\"ca-app-pub-7604050653942088/3058424397\"")

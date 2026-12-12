@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.12
+- Banner ads at the top and bottom of every screen
+- Interstitial on every Generate tap (15 s minimum gap between full-screen ads)
+
 ## 1.0.11
 - Moved to the new AdMob account (pub-7604050653942088): new app ID and ad units
 
