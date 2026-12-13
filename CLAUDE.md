@@ -76,8 +76,9 @@ placements `BP_Banner_Android`, `BP_Interstitial_Android`, `BP_Rewarded_Android`
 AdMob mediation groups: TubeRank Banner / Interstitial / Rewarded – Unity.
 The Unity Stats API key is a secret – it is **not** stored in this repo.
 
-`app-ads.txt` (on the GitHub Pages site) contains the AdMob line and
-`unity.com, 800456879, DIRECT, 96cabb5fbdde37a7`.
+`app-ads.txt` (on the GitHub Pages site) contains the AdMob line `google.com, pub-7604050653942088, DIRECT, f08c47fec0942fa0`
+and Unity's full list from the Unity dashboard (incl. `unity.com, 165733540, DIRECT, 96cabb5fbdde37a7`).
+Website pages (app page, privacy, terms, delete-data, sitemap) were last updated 13 Dec 2026 for 1.0.12.
 
 ## Build, test, release
 
