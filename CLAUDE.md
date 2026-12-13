@@ -118,3 +118,4 @@ Update privacy/terms whenever data use, ads partners or rewards change.
 - **Android developer verification:** package registered in Play Console; the upload key `EE:AD:57…` was added there on 1 Dec 2026 so the OPPO/other-store APK verifies (OPPO "Adv Status: Verified").
 - **AdMob:** new account app `ca-app-pub-7604050653942088~9543941691`, linked to Google Play. Unity mediation groups must be set up again in the new account.
 - AppLovin rejected new publishers (Nov 2026).
+- **Google Ads:** App campaign "TubeRank SEO - Play Installs PK" (App installs, Install volume, no target CPI, Pakistan, English, text-only: 5 headlines + 5 descriptions, PKR 50/day) started 13 Dec 2026. App campaigns can't be limited to Google Play only; text-only assets lean towards Search/Play.
