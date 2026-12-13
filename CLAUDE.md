@@ -105,10 +105,11 @@ GitHub Pages repo `Syedhunainshah233/Syedhunainshah233.github.io`:
 
 Update privacy/terms whenever data use, ads partners or rewards change.
 
-## Google Play status (Nov 2026)
+## Google Play status (Dec 2026)
 
 - Personal developer account "SyedTechdevelopers" (owner syedhunainshah778896543@gmail.com, ID 6591178102200489404). Store contact email: syedhunainshah120@gmail.com.
-- App in **Closed testing (Alpha)**, Pakistan only. Needs **12 opted-in testers for 14 days** before applying for production.
+- **Live in production** since 10 Dec 2026 (production access granted after closed testing). 1.0.12 (new AdMob account, two banners) uploaded 13 Dec 2026.
+- Production countries: all except EU/EEA, UK, China, Cuba, Iran, Russia (trader status not declared yet – deadline 1 Feb 2027).
 - Store listing: category Tools; tags Business, Productivity, Social, Tools, Video editing; content rating 3+; target audience 16+; Data safety filled (ads data via AdMob/Unity).
 - Trader status still to declare (non-trader ⇒ exclude EU/EEA/UK countries in production).
 - **OPPO App Market:** app ID 38204064, category Tool Apps → Tools, English only, all regions except Europe, Indonesia, China, Iran, Syria, Cuba.
