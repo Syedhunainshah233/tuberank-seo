@@ -120,7 +120,7 @@ private fun TitleCheckerCard(vm: AppViewModel) {
         }
     }
     Card {
-        Header("✍️", "Title checker", "Paste your title – get a score and tips")
+        Header("✍️", "Title checker", "Paste your title – get a score and tips (for ${vm.platform.label})")
         Field(vm.checkTitle, { vm.checkTitle = it }, "Your video title", run)
         Spacer(Modifier.height(8.dp))
         Field(vm.checkKeyword, { vm.checkKeyword = it }, "Main keyword (optional)", run)
@@ -129,7 +129,7 @@ private fun TitleCheckerCard(vm: AppViewModel) {
         vm.titleReport?.let { r ->
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val color = if (r.score >= 75) C.green else if (r.score >= 50) C.yellow else C.red
+                val color = if (r.score >= 85) C.green else if (r.score >= 60) C.yellow else C.red
                 Box(
                     Modifier.size(54.dp).clip(CircleShape).background(color.copy(alpha = 0.15f)).border(2.dp, color, CircleShape),
                     contentAlignment = Alignment.Center,
@@ -138,8 +138,8 @@ private fun TitleCheckerCard(vm: AppViewModel) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         when {
-                            r.score >= 75 -> "Great title!"
-                            r.score >= 50 -> "Good – a few fixes will help"
+                            r.score >= 85 -> "Great title!"
+                            r.score >= 60 -> "Good – a few fixes will help"
                             else -> "Needs work"
                         },
                         fontWeight = FontWeight.Bold,
