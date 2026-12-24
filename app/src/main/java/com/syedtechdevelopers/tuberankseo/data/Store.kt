@@ -68,6 +68,17 @@ class Store(context: Context) {
         sp.edit().putString("history", arr.toString()).apply()
     }
 
+    fun loadFavorites(): List<Favorite> = runCatching {
+        val arr = JSONArray(sp.getString("favorites", "[]"))
+        (0 until arr.length()).map { val o = arr.getJSONObject(it); Favorite(o.getString("y"), o.getString("x"), o.optLong("t")) }
+    }.getOrDefault(emptyList())
+
+    fun saveFavorites(list: List<Favorite>) {
+        val arr = JSONArray()
+        list.take(200).forEach { arr.put(JSONObject().put("y", it.type).put("x", it.text).put("t", it.time)) }
+        sp.edit().putString("favorites", arr.toString()).apply()
+    }
+
     private fun JSONArray.strings() = (0 until length()).map { getString(it) }
     private fun List<String>.json() = JSONArray().also { a -> forEach { a.put(it) } }
 

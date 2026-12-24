@@ -233,7 +233,7 @@ private fun Results(vm: AppViewModel, full: SeoResult) {
                 0 -> {
                     r.titles.forEachIndexed { i, t ->
                         val badge = if (i == 0) "Best" else null
-                        CopyRow(t, "${t.length}/${p.headlineMax}", badge, SeoEngine.titleScore(t, r.keyword, p.headlineMax)) { ctx.copy(p.headlineName.dropLast(1), t) }
+                        CopyRow(t, "${t.length}/${p.headlineMax}", badge, SeoEngine.titleScore(t, r.keyword, p.headlineMax), vm, "Title") { ctx.copy(p.headlineName.dropLast(1), t) }
                         if (i == 3) NativeAdCard(slot = "results")
                     }
                     CopyAllButton { ctx.copy("All SEO", allText(r)) }
@@ -246,6 +246,8 @@ private fun Results(vm: AppViewModel, full: SeoResult) {
                     Card {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("${r.description.length}/${p.textMax} characters", color = C.muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            StarButton(vm, p.textName, r.description)
+                            Spacer(Modifier.width(6.dp))
                             SmallCopy { ctx.copy(p.textName, r.description) }
                         }
                         Spacer(Modifier.height(8.dp))
@@ -264,6 +266,8 @@ private fun Results(vm: AppViewModel, full: SeoResult) {
                                 if (p == Platform.YouTube) "${r.tags.size} tags • ${r.tagsChars}/500 characters" else "${r.tags.size} search keywords",
                                 color = C.muted, fontSize = 12.sp, modifier = Modifier.weight(1f),
                             )
+                            StarButton(vm, p.keywordsName, r.tagsText)
+                            Spacer(Modifier.width(6.dp))
                             SmallCopy { ctx.copy(p.keywordsName, r.tagsText) }
                         }
                         Spacer(Modifier.height(10.dp))
@@ -283,6 +287,8 @@ private fun Results(vm: AppViewModel, full: SeoResult) {
                     Card {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("${r.hashtags.size} hashtags", color = C.muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            StarButton(vm, "Hashtags", r.hashtagsText)
+                            Spacer(Modifier.width(6.dp))
                             SmallCopy { ctx.copy("Hashtags", r.hashtagsText) }
                         }
                         Spacer(Modifier.height(10.dp))
@@ -347,7 +353,7 @@ private fun Ideas(vm: AppViewModel, r: SeoResult, full: SeoResult, unlocked: Boo
         NativeAdCard(slot = "results")
     } else {
         r.ideas.forEachIndexed { i, s ->
-            CopyRow(s, null, null) { ctx.copy("Keyword", s) }
+            CopyRow(s, null, null, null, vm, "Idea") { ctx.copy("Keyword", s) }
             if (i == 5) NativeAdCard(slot = "results")
         }
     }
@@ -472,7 +478,10 @@ private fun ScoreCard(r: SeoResult) {
 }
 
 @Composable
-private fun CopyRow(text: String, meta: String?, badge: String?, score: Int? = null, onCopy: () -> Unit) {
+private fun CopyRow(
+    text: String, meta: String?, badge: String?, score: Int? = null,
+    vm: AppViewModel? = null, favType: String? = null, onCopy: () -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -492,6 +501,10 @@ private fun CopyRow(text: String, meta: String?, badge: String?, score: Int? = n
                     meta?.let { Text(it, color = C.muted, fontSize = 12.sp) }
                 }
             }
+        }
+        if (vm != null && favType != null) {
+            StarButton(vm, favType, text)
+            Spacer(Modifier.width(6.dp))
         }
         SmallCopy(onCopy)
     }

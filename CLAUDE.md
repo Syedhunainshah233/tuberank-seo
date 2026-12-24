@@ -6,7 +6,7 @@ hashtags, an SEO score out of 100, a checklist and video ideas. Free to use, mon
 
 - Repo: https://github.com/Syedhunainshah233/tuberank-seo
 - Package name: `com.syedtechdevelopers.tuberankseo`
-- Current version: **1.0.13** (versionCode **14**) – see `CHANGELOG.md`
+- Current version: **1.0.14** (versionCode **15**) – see `CHANGELOG.md`
 - Play Store (after public launch): https://play.google.com/store/apps/details?id=com.syedtechdevelopers.tuberankseo
 
 ## Tech stack
@@ -27,17 +27,19 @@ hashtags, an SEO score out of 100, a checklist and video ideas. Free to use, mon
 
 | File | What it does |
 |---|---|
-| `MainActivity.kt` | Splash, starts ads, `App()` shell: tabs (Generate / History / Settings), result screen, bottom banner |
+| `MainActivity.kt` | Splash, starts ads, `App()` shell: tabs (Generate / Tools / History / Settings), result screen, bottom banner |
 | `AppViewModel.kt` | All app state: keyword, platform, language/region, results, history, free limit (5/day), PRO timer |
 | `data/Suggest.kt` | Fetches real search suggestions from `suggestqueries.google.com` (`ds=yt` for YouTube, web for others), ranks phrases |
 | `data/Niche.kt` | Niche detection (Recipe, Gaming, Tech, …) with niche words, broad hashtags and YouTube chapters |
 | `data/SeoEngine.kt` | Builds results per `Platform` (limits, titles/hooks incl. question titles, long description/caption, tags/keywords, hashtags, score, checklist, thumbnail texts, pinned comment, video plan). `basic()` = free view |
+| `data/Tools.kt` | `TitleChecker` (weighted title score + tips), `VideoTags` (reads `videoDetails` from a YouTube watch page), `Trends` (Google Trends daily RSS + niche suggestions), `Favorite` |
 | `data/Store.kt` | SharedPreferences: settings, history (50), free-limit counters, PRO time (old diamond keys are unused since 1.0.10) |
 | `ads/Ads.kt` | All ads: consent (UMP), background SDK init, app open, banner, interstitial, rewarded, native (cached per slot) |
 | `ui/HomeScreen.kt` | Platform tabs, keyword box, language/region pickers, Generate button, plan card, recent searches |
 | `ui/ResultScreen.kt` | Compact SEO score, tabs (Titles, Description, Tags, Hashtags, Ideas, SEO Check), copy/share, locked PRO previews |
 | `ui/Pro.kt` | Plan card, daily-limit dialog, FREE PRO dialog (watch 5 ads), `LockedPreview` (blurred PRO content + unlock button) |
-| `ui/OtherScreens.kt` | History tab, Settings tab |
+| `ui/ToolsScreen.kt` | Tools tab: title checker, video tags finder, trending topics; `StarButton` |
+| `ui/OtherScreens.kt` | History tab (Recent / Saved favorites), Settings tab |
 | `ui/Theme.kt` | Red/black colours (`C`), theme, languages and regions lists |
 | `ui/PlatformIcons.kt` | Platform icon mapping to our own neutral icons (`pf_video`, `pf_shorts`, `pf_photo`, `pf_social`) – never the official logos |
 
@@ -45,7 +47,7 @@ hashtags, an SEO score out of 100, a checklist and video ideas. Free to use, mon
 
 - **Free:** 5 generations per day (resets at midnight), Basic SEO ≈ 50–60/100.
 - **PRO:** watch 5 rewarded ads → PRO free for 5 hours: unlimited generations, full results, 100/100 checklist. **No payment, ever.** Progress (x/5) is saved.
-- Every tap on **Generate** shows an interstitial (min 15 s between full-screen ads) – owner's choice in 1.0.12 (1.0.10–1.0.11 used every 3rd tap after OPPO flagged the app as a "risk app"; go back to every 3rd if a store complains).
+- Every tap on **Generate** (and each Tools action) shows an interstitial (min 15 s between full-screen ads) – owner's choice in 1.0.12 (1.0.10–1.0.11 used every 3rd tap after OPPO flagged the app as a "risk app"; go back to every 3rd if a store complains).
 - **Two banners:** top (under the status bar) and bottom (above the tab bar) on every screen, since 1.0.12.
 - Locked tabs show the PRO version **blurred** with "Watch 5 ads • Unlock FREE". The overlay must take all taps (bug fixed in 1.0.7).
 - **No Diamonds / Shop / "earn" rewards** (removed in 1.0.10): reward-for-ads features make stores treat the app as an earning/gambling-risk app. Rewarded ads only unlock PRO.
@@ -78,7 +80,7 @@ The Unity Stats API key is a secret – it is **not** stored in this repo.
 
 `app-ads.txt` (on the GitHub Pages site) contains the AdMob line `google.com, pub-7604050653942088, DIRECT, f08c47fec0942fa0`
 and Unity's full list from the Unity dashboard (incl. `unity.com, 165733540, DIRECT, 96cabb5fbdde37a7`).
-Website pages (app page, privacy, terms, delete-data, sitemap) were last updated 13 Dec 2026 for 1.0.12.
+Website pages: privacy + app page updated 24 Dec 2026 for 1.0.14 (Tools: YouTube page + Google Trends fetch, favorites); terms/delete-data 13 Dec 2026.
 
 ## Build, test, release
 

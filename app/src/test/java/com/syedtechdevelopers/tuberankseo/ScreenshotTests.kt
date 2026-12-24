@@ -30,6 +30,8 @@ class ScreenshotTests {
             val base = q.trim()
             listOf(base, "$base recipe", "$base easy", "$base at home", "$base in urdu", "$base step by step", "best $base", "$base masala", "how to make $base", "$base spicy")
         }
+        com.syedtechdevelopers.tuberankseo.data.VideoTags.downloader = { _ -> ToolsTest.SAMPLE_HTML }
+        com.syedtechdevelopers.tuberankseo.data.Trends.downloader = { _ -> ToolsTest.SAMPLE_RSS }
     }
 
     @Before
@@ -108,6 +110,15 @@ class ScreenshotTests {
         click("⚡ Generate", substring = true); shot("11b_limit_dialog")
         click("Later")
         click("History"); shot("12_history")
+        rule.runOnUiThread { rule.activity.vm.toggleFavorite("Title", "Easy Chicken Biryani Recipe in 30 Minutes") }
+        click("Saved", substring = true); shot("12b_saved")
+        click("Tools")
+        rule.onAllNodes(hasSetTextAction())[0].performTextInput("chicken biryani recipe easy")
+        rule.onAllNodes(hasSetTextAction())[1].performTextInput("chicken biryani")
+        click("✅ Check title"); shot("14_tools_title_check")
+        rule.onAllNodes(hasSetTextAction())[2].performTextInput("https://youtu.be/dQw4w9WgXcQ")
+        click("🏷️ Get tags"); waitFor("Copy all"); shot("15_tools_video_tags")
+        click("🔥 Show trending now"); waitFor("Source: Google Trends"); shot("16_tools_trending")
         click("Settings"); shot("13_settings")
     }
 }

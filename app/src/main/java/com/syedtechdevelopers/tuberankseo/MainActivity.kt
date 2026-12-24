@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Settings
@@ -43,6 +44,7 @@ import com.syedtechdevelopers.tuberankseo.ui.HistoryScreen
 import com.syedtechdevelopers.tuberankseo.ui.HomeScreen
 import com.syedtechdevelopers.tuberankseo.ui.ResultScreen
 import com.syedtechdevelopers.tuberankseo.ui.SettingsScreen
+import com.syedtechdevelopers.tuberankseo.ui.ToolsScreen
 import com.syedtechdevelopers.tuberankseo.ui.TubeTheme
 import com.syedtechdevelopers.tuberankseo.ui.findActivity
 
@@ -107,6 +109,7 @@ fun App(vm: AppViewModel) {
                 when (t) {
                     null -> ResultScreen(vm)
                     Tab.Home -> HomeScreen(vm, onGenerate = generate)
+                    Tab.Tools -> ToolsScreen(vm)
                     Tab.History -> HistoryScreen(vm)
                     Tab.Settings -> SettingsScreen(vm)
                 }
@@ -118,6 +121,7 @@ fun App(vm: AppViewModel) {
             NavigationBar(containerColor = C.card, modifier = Modifier.fillMaxWidth(), windowInsets = WindowInsets(0)) {
                 listOf(
                     Triple(Tab.Home, "Generate", Icons.Filled.Home),
+                    Triple(Tab.Tools, "Tools", Icons.Filled.Build),
                     Triple(Tab.History, "History", Icons.Filled.List),
                     Triple(Tab.Settings, "Settings", Icons.Filled.Settings),
                 ).forEach { (t, label, icon) ->

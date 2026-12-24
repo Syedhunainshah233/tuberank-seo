@@ -8,7 +8,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.syedtechdevelopers.tuberankseo.data.Favorite
+import com.syedtechdevelopers.tuberankseo.data.Niche
 import com.syedtechdevelopers.tuberankseo.data.Platform
+import com.syedtechdevelopers.tuberankseo.data.TitleChecker
+import com.syedtechdevelopers.tuberankseo.data.TitleReport
+import com.syedtechdevelopers.tuberankseo.data.TrendItem
+import com.syedtechdevelopers.tuberankseo.data.Trends
+import com.syedtechdevelopers.tuberankseo.data.VideoInfo
+import com.syedtechdevelopers.tuberankseo.data.VideoTags
 import com.syedtechdevelopers.tuberankseo.data.SeoEngine
 import com.syedtechdevelopers.tuberankseo.data.SeoResult
 import com.syedtechdevelopers.tuberankseo.data.Store
@@ -16,7 +24,7 @@ import com.syedtechdevelopers.tuberankseo.data.Suggest
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-enum class Tab { Home, History, Settings }
+enum class Tab { Home, Tools, History, Settings }
 
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -153,5 +161,76 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearHistory() {
         history.clear(); store.saveHistory(history)
+    }
+
+    // ---------- Favorites ----------
+    val favorites = mutableStateListOf<Favorite>().apply { addAll(store.loadFavorites()) }
+
+    fun isFavorite(text: String) = favorites.any { it.text == text }
+
+    /** Saves or un-saves [text]; returns true when it is now saved. */
+    fun toggleFavorite(type: String, text: String): Boolean {
+        val had = favorites.removeAll { it.text == text }
+        if (!had) favorites.add(0, Favorite(type, text))
+        store.saveFavorites(favorites)
+        return !had
+    }
+
+    fun deleteFavorite(f: Favorite) {
+        favorites.remove(f); store.saveFavorites(favorites)
+    }
+
+    // ---------- Tools ----------
+    var checkTitle by mutableStateOf("")
+    var checkKeyword by mutableStateOf("")
+    var titleReport by mutableStateOf<TitleReport?>(null)
+        private set
+
+    fun runTitleCheck() {
+        if (checkTitle.isBlank()) return
+        titleReport = TitleChecker.check(checkTitle, checkKeyword, platform)
+    }
+
+    var videoLink by mutableStateOf("")
+    var videoLoading by mutableStateOf(false)
+        private set
+    var video by mutableStateOf<VideoInfo?>(null)
+        private set
+    var videoError by mutableStateOf<String?>(null)
+        private set
+
+    fun loadVideoTags() {
+        if (videoLink.isBlank() || videoLoading) return
+        videoLoading = true; videoError = null; video = null
+        viewModelScope.launch {
+            VideoTags.fetch(videoLink).onSuccess { video = it }.onFailure { videoError = it.message }
+            videoLoading = false
+        }
+    }
+
+    var trendNiche by mutableStateOf<Niche?>(null)
+        private set
+    var trendsLoading by mutableStateOf(false)
+        private set
+    var dailyTrends by mutableStateOf<List<TrendItem>>(emptyList())
+        private set
+    var nicheTrends by mutableStateOf<List<String>>(emptyList())
+        private set
+    var trendsLoaded by mutableStateOf(false)
+        private set
+
+    /** Loads today's top searches for the region, or fresh searches for [n] when a niche is picked. */
+    fun loadTrends(n: Niche?) {
+        trendNiche = n
+        trendsLoading = true
+        viewModelScope.launch {
+            if (n == null) dailyTrends = Trends.daily(country) else nicheTrends = Trends.niche(n, lang, country)
+            trendsLoading = false; trendsLoaded = true
+        }
+    }
+
+    /** Puts a topic in the keyword box and opens the Generate tab. */
+    fun useTopic(t: String) {
+        keyword = t.take(80); tab = Tab.Home
     }
 }

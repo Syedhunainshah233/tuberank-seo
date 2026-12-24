@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -60,9 +61,21 @@ private fun Title(text: String) {
 @Composable
 fun HistoryScreen(vm: AppViewModel) {
     val fmt = remember { SimpleDateFormat("d MMM, h:mm a", Locale.getDefault()) }
+    var saved by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         Title("History")
-        if (vm.history.isEmpty()) {
+        Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.card).padding(4.dp)) {
+            listOf(false to "🕘 Recent", true to "⭐ Saved (${vm.favorites.size})").forEach { (v, label) ->
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (saved == v) C.red else C.card)
+                        .clickable { saved = v }.padding(vertical = 9.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(label, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1) }
+            }
+        }
+        if (saved) {
+            SavedList(vm)
+        } else if (vm.history.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("🕘", fontSize = 44.sp)
                 Spacer(Modifier.height(10.dp))
@@ -109,6 +122,45 @@ fun HistoryScreen(vm: AppViewModel) {
 }
 
 @Composable
+private fun SavedList(vm: AppViewModel) {
+    val ctx = LocalContext.current
+    if (vm.favorites.isEmpty()) {
+        Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("⭐", fontSize = 44.sp)
+            Spacer(Modifier.height(10.dp))
+            Text("Nothing saved yet", fontWeight = FontWeight.Bold)
+            Text("Tap ☆ on a title, tags or hashtags to save them here.", color = C.muted, fontSize = 14.sp)
+        }
+        return
+    }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        itemsIndexed(vm.favorites, key = { _, f -> "${f.time}${f.text.hashCode()}" }) { _, f ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(C.card)
+                    .clickable { ctx.copy(f.type, f.text) }
+                    .padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Pill(f.type, C.yellow)
+                    Spacer(Modifier.height(6.dp))
+                    Text(f.text, fontSize = 14.sp, maxLines = 6)
+                    Text("Tap to copy", color = C.muted, fontSize = 11.sp)
+                }
+                IconButton(onClick = { vm.deleteFavorite(f) }) { Icon(Icons.Filled.Delete, "Delete", tint = C.muted) }
+            }
+        }
+    }
+}
+
+@Composable
 fun SettingsScreen(vm: AppViewModel) {
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
@@ -149,7 +201,7 @@ fun SettingsScreen(vm: AppViewModel) {
                 Item("🗑️  Clear history") { confirmClear = true }
             }
             Text(
-                "TubeRank SEO ${BuildConfig.VERSION_NAME} • SyedTechdevelopers\nNot affiliated with YouTube or Google.",
+                "TubeRank SEO ${BuildConfig.VERSION_NAME} • SyedTechdevelopers\nNot affiliated with YouTube, Google, TikTok or Meta.",
                 color = C.muted, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally),
             )
         }

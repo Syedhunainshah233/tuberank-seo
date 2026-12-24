@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.14
+- New Tools tab: Title checker (score + tips + better titles), Video tags finder (paste a YouTube link), Trending topics (Google Trends by region + fresh searches per niche; tap to generate)
+- Favorites: star titles, ideas, description, tags and hashtags; see them in History → Saved
+- Interstitial also on each tool action (same 15 s gap)
+
 ## 1.0.13
 - Question titles from real searches ("How to Make Chicken Biryani? (Step by Step)")
 - Estimated CTR score shown on every title / hook
