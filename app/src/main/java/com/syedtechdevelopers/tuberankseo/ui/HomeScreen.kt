@@ -123,6 +123,22 @@ fun HomeScreen(vm: AppViewModel, onGenerate: () -> Unit) {
                         focusedContainerColor = C.card2, unfocusedContainerColor = C.card2,
                     ),
                 )
+                if (vm.keyword.isBlank()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text("Try one:", color = C.muted, fontSize = 12.sp)
+                    Spacer(Modifier.height(6.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("chicken biryani", "iphone 17 review", "home workout", "free fire tips", "makeup tutorial").forEach { ex ->
+                            Box(
+                                Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(C.card2)
+                                    .clickable { vm.keyword = ex }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                            ) { Text(ex, fontSize = 12.sp, maxLines = 1) }
+                        }
+                    }
+                }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Picker("Language", LANGUAGES, vm.lang, Modifier.weight(1f)) { vm.setLanguage(it) }
@@ -169,6 +185,8 @@ fun HomeScreen(vm: AppViewModel, onGenerate: () -> Unit) {
                     "🔎" to "Reads what people really search for your topic",
                     "🏷️" to "Follows each platform's limits (YouTube 500-char tags, Instagram 5 hashtags…)",
                     "✍️" to "Writes titles and hooks with your keyword first",
+                    "🎯" to "Detects your niche (recipe, gaming, tech…) and writes titles for it",
+                    "🖼️" to "Thumbnail text, a pinned comment and a video plan",
                     "📈" to "Gives an SEO score and a checklist to improve your video",
                 ).forEach { (e, t) ->
                     Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
@@ -179,7 +197,7 @@ fun HomeScreen(vm: AppViewModel, onGenerate: () -> Unit) {
                 }
             }
             Text(
-                "Not affiliated with YouTube or Google.",
+                "Not affiliated with YouTube, Google, TikTok or Meta. Scores are estimates.",
                 color = C.muted, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally),
             )
             Spacer(Modifier.height(8.dp))

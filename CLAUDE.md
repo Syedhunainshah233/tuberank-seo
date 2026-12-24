@@ -6,7 +6,7 @@ hashtags, an SEO score out of 100, a checklist and video ideas. Free to use, mon
 
 - Repo: https://github.com/Syedhunainshah233/tuberank-seo
 - Package name: `com.syedtechdevelopers.tuberankseo`
-- Current version: **1.0.12** (versionCode **13**) – see `CHANGELOG.md`
+- Current version: **1.0.13** (versionCode **14**) – see `CHANGELOG.md`
 - Play Store (after public launch): https://play.google.com/store/apps/details?id=com.syedtechdevelopers.tuberankseo
 
 ## Tech stack
@@ -31,7 +31,7 @@ hashtags, an SEO score out of 100, a checklist and video ideas. Free to use, mon
 | `AppViewModel.kt` | All app state: keyword, platform, language/region, results, history, free limit (5/day), PRO timer |
 | `data/Suggest.kt` | Fetches real search suggestions from `suggestqueries.google.com` (`ds=yt` for YouTube, web for others), ranks phrases |
 | `data/Niche.kt` | Niche detection (Recipe, Gaming, Tech, …) with niche words, broad hashtags and YouTube chapters |
-| `data/SeoEngine.kt` | Builds results per `Platform` (limits, titles/hooks, long description/caption, tags/keywords, hashtags, score, checklist). `basic()` = free view |
+| `data/SeoEngine.kt` | Builds results per `Platform` (limits, titles/hooks incl. question titles, long description/caption, tags/keywords, hashtags, score, checklist, thumbnail texts, pinned comment, video plan). `basic()` = free view |
 | `data/Store.kt` | SharedPreferences: settings, history (50), free-limit counters, PRO time (old diamond keys are unused since 1.0.10) |
 | `ads/Ads.kt` | All ads: consent (UMP), background SDK init, app open, banner, interstitial, rewarded, native (cached per slot) |
 | `ui/HomeScreen.kt` | Platform tabs, keyword box, language/region pickers, Generate button, plan card, recent searches |

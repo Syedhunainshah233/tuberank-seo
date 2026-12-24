@@ -90,6 +90,18 @@ class EngineTest {
     }
 
     @Test
+    fun extrasQuestionTitlesThumbnailsPinScript() {
+        val yt = SeoEngine.build("chicken biryani", fake("chicken biryani"), true, "en", "PK", Platform.YouTube)
+        assertTrue("question title ${yt.titles}", yt.titles.any { it.startsWith("How to Make Chicken Biryani?") })
+        assertTrue("thumbs ${yt.thumbnailTexts}", yt.thumbnailTexts.size >= 3 && yt.thumbnailTexts.all { it.length <= 20 && it == it.uppercase() })
+        assertTrue("pin", yt.pinnedComment.contains("chicken biryani") && yt.pinnedComment.contains("00:00"))
+        assertTrue("script", yt.script.size >= 5)
+        val tt = SeoEngine.build("iphone 17 review", fake("iphone 17 review"), true, "en", "PK", Platform.TikTok)
+        assertTrue("tiktok pin brand ${tt.pinnedComment}", tt.pinnedComment.contains("iPhone 17") && !tt.pinnedComment.contains("00:00"))
+        assertTrue("tiktok script", tt.script.first().startsWith("0–2 sec"))
+    }
+
+    @Test
     fun offlineStillWorks() {
         val r = SeoEngine.build("photo editing", emptyMap(), false, "en", "GLOBAL", Platform.YouTube)
         assertTrue(r.titles.isNotEmpty() && r.tags.isNotEmpty() && r.hashtags.isNotEmpty())

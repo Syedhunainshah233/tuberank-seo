@@ -55,6 +55,15 @@ data class SeoResult(
     /** Share of the SEO checklist this result completes (Basic ≈ 50%, PRO = 100% when online). */
     val optimization: Int get() = checklist().let { c -> c.count { it.ok } * 100 / c.size }
 
+    /** Big 2–4 word texts for the thumbnail / video cover. */
+    val thumbnailTexts: List<String> get() = SeoEngine.thumbnailTexts(this)
+
+    /** Comment to pin under the video (YouTube) or post as the first comment. */
+    val pinnedComment: String get() = SeoEngine.pinnedComment(this)
+
+    /** What to say and show in the first seconds, then how to structure the video. */
+    val script: List<String> get() = SeoEngine.script(this)
+
     val tagsText: String get() = tags.joinToString(", ")
     val hashtagsText: String get() = hashtags.joinToString(" ")
     val tagsChars: Int get() = tagsText.length
@@ -446,8 +455,11 @@ object SeoEngine {
         // Real searched phrases make the strongest titles; keep the short, generic ones.
         top.filter { it.split(" ").size <= keyword.split(" ").size + 2 }
             .forEachIndexed { i, s -> templates.add(1 + i * 2, "$s | ${suffix[i % 6]}") }
-        val special = nicheTitles(niche, k, d, y, urduish(lang))
-        if (niche == Niche.General) return rotate(templates, 20, 70, seed, k, keyword)
+        // Real questions people search ("how to make chicken biryani") become question titles.
+        val questions = questionTitles(relevant, keyword)
+        templates.addAll(0, questions)
+        val special = questions + nicheTitles(niche, k, d, y, urduish(lang))
+        if (niche == Niche.General) return rotate(templates, 20, 70, seed, k, keyword, boost = questions.toSet())
         // A known niche: its own titles plus real search phrases lead; only a few safe general ones are added.
         val phrases = top.filter { it.split(" ").size <= keyword.split(" ").size + 2 }.mapIndexed { i, s -> "$s | ${suffix[i % 6]}" }
         val safe = listOf(
@@ -455,6 +467,15 @@ object SeoEngine {
             "$k in $y: What Really Works", "Stop Making These $d Mistakes!",
         )
         return rotate(special + phrases + safe, 20, 70, seed, k, keyword, boost = (special + phrases).toSet())
+    }
+
+    private val questionStarts = listOf("how to ", "how ", "what ", "why ", "which ", "can ", "is ", "kaise ", "kya ")
+
+    /** Up to 3 titles made from real searched questions: "How to Make Chicken Biryani? (Step by Step)". */
+    fun questionTitles(relevant: List<String>, keyword: String): List<String> {
+        val ends = listOf("(Step by Step)", "– Easy Answer", "(Explained Simply)")
+        return relevant.filter { q -> questionStarts.any { q.startsWith(it) } && q.split(" ").size in 3..9 }
+            .take(3).mapIndexed { i, q -> "${titleCase(q).trimEnd('?')}? ${ends[i % ends.size]}" }
     }
 
     /** Short scroll-stopping first lines for TikTok, Instagram and Facebook. */
@@ -639,5 +660,81 @@ object SeoEngine {
             append("\n\n").append(cta)
             append("\n\n").append(hashtags.joinToString(" "))
         }
+    }
+
+    /** The subject shortened for a thumbnail: at most 3 words / 18 characters. */
+    private fun shortSubject(keyword: String): String {
+        var w = subject(keyword).split(" ")
+        while (w.size > 1 && (w.size > 3 || w.joinToString(" ").length > 18)) w = w.dropLast(1)
+        return w.joinToString(" ")
+    }
+
+    /** 2–4 word, all-caps texts that fit a thumbnail or reel cover, made for the niche. */
+    fun thumbnailTexts(r: SeoResult): List<String> {
+        val d = shortSubject(r.keyword)
+        val list = when (r.niche) {
+            Niche.Recipe -> listOf("EASY $d", "RESTAURANT STYLE", "30 MIN $d", "SECRET RECIPE", "NO FAIL $d", "BEST $d EVER")
+            Niche.Gaming -> listOf("PRO TRICKS", "$d SECRETS", "BEST SETTINGS", "WIN EVERY MATCH", "NOOB TO PRO", "INSANE $d")
+            Niche.Tech -> listOf("WORTH IT?", "HIDDEN FEATURES", "$d REVIEW", "WATCH BEFORE BUYING", "DON'T MISS THIS", "TOP 10 TIPS")
+            Niche.Education -> listOf("LEARN IN 10 MIN", "$d MADE EASY", "EASY EXPLAINED", "FULL LESSON", "MUST KNOW", "EXAM TIPS")
+            Niche.Fitness -> listOf("30 DAY RESULTS", "NO EQUIPMENT", "DO THIS DAILY", "$d AT HOME", "STOP THIS MISTAKE", "FAST RESULTS")
+            Niche.Beauty -> listOf("GLOW UP", "EASY LOOK", "$d SECRETS", "BUDGET ROUTINE", "MUST TRY", "BEFORE & AFTER")
+            Niche.Travel -> listOf("MUST VISIT", "BUDGET TRIP", "$d GUIDE", "HIDDEN GEMS", "FULL COST", "TOP PLACES")
+            Niche.Islamic -> listOf("MUST WATCH", "$d", "EASY TO LEARN", "SHARE THIS", "BEAUTIFUL $d", "LEARN TODAY")
+            Niche.Music -> listOf("EASY TUTORIAL", "$d COVER", "LEARN IN 10 MIN", "BEGINNER FRIENDLY", "LIVE VERSION")
+            Niche.Business -> listOf("START TODAY", "STEP BY STEP", "$d PLAN", "BEGINNER GUIDE", "AVOID THESE MISTAKES", "GROW FASTER")
+            Niche.Vlog -> listOf("MY DAY", "$d VLOG", "COME WITH ME", "REAL LIFE", "BEHIND THE SCENES")
+            Niche.Comedy -> listOf("WAIT FOR END", "TRY NOT TO LAUGH", "SO FUNNY", "$d FAIL", "BEST MOMENTS")
+            Niche.General -> listOf("$d GUIDE", "EASY $d", "STOP DOING THIS", "$d SECRETS", "BEGINNER TO PRO", "WATCH FIRST")
+        }
+        return list.map { it.uppercase().replace(Regex("\\s+"), " ").trim() }
+            .filter { it.split(" ").size <= 4 && it.length <= 20 }.distinct().take(6)
+    }
+
+    /** Comment to pin (YouTube) or post first (other platforms): starts a conversation and repeats the keyword. */
+    /** Keyword as typed, with fixed brand spellings ("iphone 17" -> "iPhone 17"). */
+    private fun nice(keyword: String) = keyword.split(" ").joinToString(" ") { fixedCase[it.lowercase()] ?: it }
+
+    fun pinnedComment(r: SeoResult): String {
+        val kw = nice(r.keyword)
+        val next = r.ideas.drop(1).take(3).joinToString(", ") { it.lowercase() }.ifBlank { "$kw tips" }
+        return when (r.platform) {
+            Platform.YouTube -> buildString {
+                append("📌 Thanks for watching! What should I cover next about $kw?\n")
+                append("Vote below 👇\n")
+                append("1️⃣ ").append(r.ideas.getOrNull(1) ?: "$kw tips").append("\n")
+                append("2️⃣ ").append(r.ideas.getOrNull(2) ?: "$kw for beginners").append("\n")
+                append("3️⃣ Something else (tell me!)\n\n")
+                append("⏱️ Jump to:\n").append(r.niche.chapters.take(4).joinToString("\n"))
+                append("\n\n👍 If this helped, like & subscribe for more videos like this.")
+            }
+            else -> buildString {
+                append("💬 Want part 2 about $kw? Comment \"YES\" 👇\n")
+                append("Next ideas: $next – which one first?\n")
+                append(if (r.platform == Platform.Instagram) "📌 Save this so you can find it later!" else "🔁 Share with a friend who needs this!")
+            }
+        }
+    }
+
+    /** A simple plan for the first seconds and the rest of the video. */
+    fun script(r: SeoResult): List<String> {
+        val kw = nice(r.keyword)
+        val top = r.ideas.take(2).joinToString(" and ") { it.lowercase() }.ifBlank { kw }
+        val first = r.titles.firstOrNull() ?: kw
+        return if (r.platform == Platform.YouTube) listOf(
+            "0–5 sec (hook): Show the final result first and say: \"$first – watch till the end!\"",
+            "5–15 sec: Say your keyword out loud: \"Today: $kw. I'll also cover $top.\"",
+            "15–30 sec: Tell viewers what they will get and ask them to subscribe.",
+            "Main part: Follow the timestamps in the description, one step per chapter.",
+            "Middle: Mention one common mistake – it keeps people watching.",
+            "Last 20 sec: Ask a question for the comments and show your next video.",
+        ) else listOf(
+            "0–2 sec: Put this text on screen: \"${first.take(60)}\"",
+            "2–5 sec: Show the result or the most surprising part first.",
+            "Say \"$kw\" out loud – ${r.platform.label} search reads speech and on-screen text.",
+            "Keep it fast: one idea per 2–3 seconds, no long intro.",
+            "End: Ask a question or say \"follow for part 2\" so people comment and follow.",
+            "Loop: End on a frame that matches the start so it replays.",
+        )
     }
 }

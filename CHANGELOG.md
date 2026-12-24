@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.13
+- Question titles from real searches ("How to Make Chicken Biryani? (Step by Step)")
+- Estimated CTR score shown on every title / hook
+- New in the Ideas tab: thumbnail text ideas, pinned (first) comment and a video plan for the first seconds
+- "Copy all SEO" button on the Titles tab
+- Home: example topics to try, updated "How it works"; result score card restyled
+
 ## 1.0.12
 - Banner ads at the top and bottom of every screen
 - Interstitial on every Generate tap (15 s minimum gap between full-screen ads)

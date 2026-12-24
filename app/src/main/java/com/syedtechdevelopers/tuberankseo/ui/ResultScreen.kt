@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
@@ -232,9 +233,10 @@ private fun Results(vm: AppViewModel, full: SeoResult) {
                 0 -> {
                     r.titles.forEachIndexed { i, t ->
                         val badge = if (i == 0) "Best" else null
-                        CopyRow(t, "${t.length}/${p.headlineMax}", badge) { ctx.copy(p.headlineName.dropLast(1), t) }
+                        CopyRow(t, "${t.length}/${p.headlineMax}", badge, SeoEngine.titleScore(t, r.keyword, p.headlineMax)) { ctx.copy(p.headlineName.dropLast(1), t) }
                         if (i == 3) NativeAdCard(slot = "results")
                     }
+                    CopyAllButton { ctx.copy("All SEO", allText(r)) }
                     if (!unlocked) LockedPreview(vm, "${full.titles.size} PRO ${p.headlineName.lowercase()}") {
                         full.titles.drop(3).take(6).forEach { t -> CopyRow(t, "${t.length}/${p.headlineMax}", null) {} }
                     }
@@ -335,6 +337,8 @@ private fun Results(vm: AppViewModel, full: SeoResult) {
 @Composable
 private fun Ideas(vm: AppViewModel, r: SeoResult, full: SeoResult, unlocked: Boolean) {
     val ctx = LocalContext.current
+    Extras(vm, full, unlocked)
+    Text("💡 Video ideas & long-tail keywords", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp, start = 4.dp))
     if (!unlocked) {
         r.ideas.take(3).forEach { CopyRow(it, null, null) { ctx.copy("Keyword", it) } }
         LockedPreview(vm, "${full.ideas.size} video ideas & long-tail keywords") {
@@ -347,6 +351,62 @@ private fun Ideas(vm: AppViewModel, r: SeoResult, full: SeoResult, unlocked: Boo
             if (i == 5) NativeAdCard(slot = "results")
         }
     }
+}
+
+/** Thumbnail text, pinned comment and a short video plan (PRO shows all). */
+@Composable
+private fun Extras(vm: AppViewModel, full: SeoResult, unlocked: Boolean) {
+    val ctx = LocalContext.current
+    val thumbs = full.thumbnailTexts
+    Card {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("🖼️ Thumbnail text", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Tap to copy", color = C.muted, fontSize = 12.sp)
+        }
+        Spacer(Modifier.height(10.dp))
+        Chips(if (unlocked) thumbs else thumbs.take(2)) { ctx.copy("Thumbnail text", it) }
+        Spacer(Modifier.height(8.dp))
+        Text("Big, bold, 2–4 words. Don't repeat the title word for word.", color = C.muted, fontSize = 12.sp)
+    }
+    if (unlocked) {
+        Card {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (full.platform == Platform.YouTube) "📌 Pinned comment" else "📌 First comment", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                SmallCopy { ctx.copy("Comment", full.pinnedComment) }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(full.pinnedComment, fontSize = 14.sp, lineHeight = 20.sp)
+        }
+        Card {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("🎬 Video plan", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                SmallCopy { ctx.copy("Video plan", full.script.joinToString("\n") { "• $it" }) }
+            }
+            Spacer(Modifier.height(8.dp))
+            full.script.forEach { Text("• $it", fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(vertical = 3.dp)) }
+        }
+    } else {
+        LockedPreview(vm, "Pinned comment & video plan") {
+            Card {
+                Text(full.pinnedComment, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 8)
+                Spacer(Modifier.height(8.dp))
+                full.script.take(3).forEach { Text("• $it", fontSize = 14.sp) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CopyAllButton(onClick: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(Brush.horizontalGradient(listOf(C.red, C.red.copy(alpha = 0.75f))))
+            .clickable(onClick = onClick)
+            .padding(vertical = 13.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text("📋 Copy all SEO", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1) }
 }
 
 /** Green with border for the best values, red for the rest. */
@@ -372,7 +432,8 @@ private fun ScoreCard(r: SeoResult) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(C.card)
+            .background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.22f), C.card, C.card)))
+            .border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -411,7 +472,7 @@ private fun ScoreCard(r: SeoResult) {
 }
 
 @Composable
-private fun CopyRow(text: String, meta: String?, badge: String?, onCopy: () -> Unit) {
+private fun CopyRow(text: String, meta: String?, badge: String?, score: Int? = null, onCopy: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -425,8 +486,9 @@ private fun CopyRow(text: String, meta: String?, badge: String?, onCopy: () -> U
             Text(text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             if (meta != null || badge != null) {
                 Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     badge?.let { ScorePill(it, true) }
+                    score?.let { ScorePill("CTR $it", it >= 75) }
                     meta?.let { Text(it, color = C.muted, fontSize = 12.sp) }
                 }
             }
